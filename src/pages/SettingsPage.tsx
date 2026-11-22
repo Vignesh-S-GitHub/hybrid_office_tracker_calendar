@@ -222,7 +222,6 @@ export function SettingsPage({
             <summary>More planner preferences</summary>
             <div className="setting-stacked">
               <strong>Preferred office days</strong>
-              <p>Prioritize these days.</p>
               <WeekdayPicker
                 label="Preferred office days"
                 value={settings.preferredDays}
@@ -268,7 +267,6 @@ export function SettingsPage({
           <label className="setting-row">
             <div>
               <strong>Week starts on</strong>
-              <p>First day of the week.</p>
             </div>
             <select
               value={settings.weekStartsOn}
@@ -336,7 +334,6 @@ export function SettingsPage({
             <Sun size={20} />
             Appearance
           </h2>
-          <p className="muted small-text">A comfortable view, day or night.</p>
           <div className="theme-picker">
             {(
               [

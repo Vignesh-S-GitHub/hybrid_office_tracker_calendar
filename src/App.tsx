@@ -222,7 +222,7 @@ export default function App() {
     try {
       if (locked) downloadBackup(localStorage.getItem(STORAGE_KEY) ?? "", true);
       else downloadBackup(data);
-      setToast("Your JSON backup download has started.");
+      setToast("Downloading JSON backup.");
     } catch {
       setToast(
         "Backup download failed. Please check your browser’s download permissions.",
@@ -241,7 +241,7 @@ export default function App() {
         label: "Replace and restore",
         action: () => {
           commit(imported, true);
-          setToast("Backup restored. Your records and preferences are ready.");
+          setToast("Backup restored.");
         },
       });
     } catch (caught) {
@@ -401,7 +401,7 @@ export default function App() {
                 danger: true,
                 action: () => {
                   commit(emptyData(), true);
-                  setToast("All data has been cleared. A fresh start awaits.");
+                  setToast("Calendar data cleared.");
                 },
               })
             }
@@ -425,7 +425,7 @@ export default function App() {
             regenerate={() => {
               commit({ ...data, rejected: { ...data.rejected, [month]: [] } });
               setToast(
-                "Plan recalculated with your saved preferences. Excluded suggestions are available again.",
+                "Excluded dates are eligible again.",
               );
             }}
             edit={edit}

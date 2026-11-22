@@ -220,7 +220,6 @@ function AccountTrains({
       <div className="trains-layout">
         <section className="card train-form-card">
           <h2>Add a journey</h2>
-          <p className="muted">Choose travel dates for your office visit.</p>
           <JourneyForm
             officeDate={journeyId ? undefined : officeDate}
             data={data}
@@ -714,7 +713,7 @@ function JourneyForm({
                 <strong>{preview(returnInput)}</strong>
               </>
             )}
-            <small>Previous evening + 5 minutes before opening.</small>
+            <small>Reminders are scheduled for the previous evening and five minutes before booking opens.</small>
           </div>
         </details>
         {error && (

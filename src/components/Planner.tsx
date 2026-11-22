@@ -68,18 +68,16 @@ export function Planner({
       {plan.historical ? (
         <div className="empty compact">
           <CircleCheck size={26} />
-          <h3>A month to look back on</h3>
+          <h3>Past month</h3>
           <p>
-            Historical months show your actual records. No new dates are
-            suggested.
+            The planner only suggests upcoming dates.
           </p>
         </div>
       ) : plan.remaining === 0 ? (
         <div className="success-banner">
           <CircleCheck size={22} />
           <div>
-            <strong>Monthly Office Target Completed</strong>
-            <p>Your monthly goal is complete.</p>
+            <strong>Monthly target met</strong>
           </div>
         </div>
       ) : (
@@ -210,10 +208,6 @@ export function Planner({
           )}
         </>
       )}
-      <p className="planner-footnote">
-        <span className="dot office" />
-        Accept suggestions to plan office days.
-      </p>
     </section>
   );
 }

@@ -33,9 +33,8 @@ export function HolidaysPage({
       </div>
       {year !== Number(today.slice(0, 4)) && (
         <div className="notice holiday-date-note" role="status">
-          The {today.slice(0, 4)} All India list is not yet available from both
-          official sources. Showing the last verified calendar ({year}). These
-          dates apply only to {year}.
+          The {today.slice(0, 4)} list is still awaiting verification from both sources.
+          The dates below are for {year}.
         </div>
       )}
       <div className="holiday-list" role="region" aria-label="Verified holiday dates" tabIndex={0}>

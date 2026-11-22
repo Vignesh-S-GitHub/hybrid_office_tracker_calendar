@@ -215,10 +215,10 @@ describe("All India Holidays - 2026", () => {
       />,
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "2027 All India list is not yet available",
+      "2027 list is still awaiting verification",
     );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "These dates apply only to 2026",
+      "The dates below are for 2026",
     );
   });
   it("selects the new year automatically without replacing historical catalogs", () => {
