@@ -79,23 +79,19 @@ export function CalendarPage({
   );
   return (
     <div className="calendar-layout">
-      <section className="card mobile-progress" aria-label="Monthly office days">
-        <h2>
-          {month === today.slice(0, 7)
-            ? "Office days this month"
-            : `Office days in ${monthName}`}
-        </h2>
-        <div>
-          <strong>{stats.WFO} / {stats.target}</strong>
-          <span>{stats.planned} planned</span>
-        </div>
-        <Progress
-          value={stats.actualPercent}
-          label="Monthly office days completed"
-        />
-      </section>
       <section className="card calendar-card" ref={calendar}>
         <MonthControls month={month} onChange={setMonth} today={today} />
+        <div className="mobile-progress" aria-label="Monthly office days">
+          <div>
+            <span>Office days</span>
+            <strong>{stats.WFO} of {stats.target}</strong>
+            <span>{stats.planned} planned</span>
+          </div>
+          <Progress
+            value={stats.actualPercent}
+            label="Monthly office days completed"
+          />
+        </div>
         <div
           className="calendar-grid"
           style={{
@@ -205,7 +201,7 @@ export function CalendarPage({
         </div>
       </section>
       <button
-        className="button primary mobile-planner-link"
+        className="button mobile-planner-link"
         onClick={() => {
           const planner = document.getElementById("smart-wfo-planner");
           planner?.focus({ preventScroll: true });
@@ -217,12 +213,6 @@ export function CalendarPage({
       </button>
       <aside className="card summary-card">
         <h2>{monthName} summary</h2>
-        <button
-          className="button small mobile-today"
-          onClick={() => setMonth(today.slice(0, 7))}
-        >
-          Today
-        </button>
         <StatCards stats={stats} />
         <TargetProgress stats={stats} />
         {holidayCatalogForYear(Number(month.slice(0, 4))) && (

@@ -20,27 +20,29 @@ export function MonthControls({
     onChange(monthKey(addMonths(localDate(month), offset)));
   return (
     <div className="month-controls">
-      <button
-        className="icon-button"
-        aria-label="Previous month"
-        onClick={() => shift(-1)}
-      >
-        <ChevronLeft size={19} />
-      </button>
       <h2>{format(localDate(month), "MMMM yyyy")}</h2>
-      <button
-        className="icon-button"
-        aria-label="Next month"
-        onClick={() => shift(1)}
-      >
-        <ChevronRight size={19} />
-      </button>
-      <button
-        className="button small today-button"
-        onClick={() => onChange(today.slice(0, 7))}
-      >
-        Today
-      </button>
+      <div className="month-actions">
+        <button
+          className="button small today-button"
+          onClick={() => onChange(today.slice(0, 7))}
+        >
+          Today
+        </button>
+        <button
+          className="icon-button"
+          aria-label="Previous month"
+          onClick={() => shift(-1)}
+        >
+          <ChevronLeft size={19} />
+        </button>
+        <button
+          className="icon-button"
+          aria-label="Next month"
+          onClick={() => shift(1)}
+        >
+          <ChevronRight size={19} />
+        </button>
+      </div>
     </div>
   );
 }

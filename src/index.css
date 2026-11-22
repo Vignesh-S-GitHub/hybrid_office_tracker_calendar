@@ -226,11 +226,11 @@
   --soft: #f2f4f9;
   --text: #0b1022;
   --muted: #485064;
-  --border: #d7ddef;
-  --primary: #3024e8;
+  --border: #dde1ec;
+  --primary: #4537c4;
   --primary-ink: #fff;
   --brand-mark: url("/brand-icon-v2-192.png");
-  --primary-soft: #e0ddff;
+  --primary-soft: #eeebff;
   --office: #392ad8;
   --office-soft: #dcd8ff;
   --office-plan: #c2b6fa;
@@ -241,7 +241,7 @@
   --leave-soft: #ffe9b6;
   --holiday: #973c53;
   --holiday-soft: #ffdade;
-  --shadow: 0 1px 3px #151f3b08;
+  --shadow: none;
   --header: #f9faff;
   color-scheme: light;
 }
@@ -413,11 +413,10 @@ strong {
   position: sticky;
   top: 0;
   z-index: 20;
-  backdrop-filter: blur(15px);
 }
 .header-inner {
   max-width: 1320px;
-  min-height: 85px;
+  min-height: 68px;
   margin: auto;
   padding: 0 36px;
   display: flex;
@@ -482,7 +481,7 @@ strong {
 }
 .app-main {
   max-width: 1320px;
-  padding: 38px 36px 0;
+  padding: 28px 36px 28px;
   margin: auto;
 }
 .intro {
@@ -490,7 +489,7 @@ strong {
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  margin-bottom: 29px;
+  margin-bottom: 20px;
 }
 .intro > .privacy-note {
   align-self: flex-end;
@@ -538,7 +537,6 @@ strong {
 }
 .button.primary:hover {
   background: color-mix(in srgb, var(--primary) 92%, var(--primary-ink));
-  transform: translateY(-1px);
 }
 .button.small {
   padding: 7px 11px;
@@ -579,7 +577,7 @@ strong {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 338px;
   gap: 20px;
-  align-items: stretch;
+  align-items: start;
 }
 .calendar-card {
   padding: 24px 22px 0;
@@ -588,13 +586,19 @@ strong {
 .month-controls {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 25px;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.month-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 .month-controls h2 {
   font-size: 24px;
   letter-spacing: -0.8px;
-  margin: 0 3px;
+  margin: 0;
   white-space: nowrap;
 }
 .month-controls .icon-button {
@@ -608,7 +612,7 @@ strong {
 }
 .calendar-grid {
   display: grid;
-  gap: 7px;
+  gap: 4px;
 }
 .weekday {
   height: 28px;
@@ -626,7 +630,7 @@ strong {
   min-height: 81px;
   border: 1px solid transparent;
   background: var(--soft);
-  border-radius: 10px;
+  border-radius: 6px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -799,18 +803,20 @@ strong {
   flex-direction: column;
 }
 .summary-card > h2 {
-  font-size: 15px;
-  margin-bottom: 17px;
+  font-size: 17px;
+  margin-bottom: 12px;
 }
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 1px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--border);
+  overflow: hidden;
 }
 .stat-card {
-  background: var(--status-soft);
-  border: 1px solid color-mix(in srgb, var(--status) 7%, transparent);
-  border-radius: 10px;
+  background: var(--surface);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -823,13 +829,12 @@ strong {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--status) 11%, transparent);
+  background: var(--status-soft);
   color: var(--status);
   flex-shrink: 0;
 }
 .stat-card > div > span {
-  font-size: 10px;
-  white-space: nowrap;
+  font-size: 11px;
   display: block;
   color: var(--text);
 }
@@ -840,11 +845,9 @@ strong {
   letter-spacing: -0.6px;
 }
 .target-block {
-  padding: 17px 13px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  margin-top: 14px;
 }
 .target-block > .split:first-child {
   font-size: 11px;
@@ -910,8 +913,8 @@ strong {
 }
 .quick-actions > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
 .quick-actions button {
   padding: 13px 1px;
@@ -919,12 +922,13 @@ strong {
   border: 1px solid var(--border);
   border-radius: 9px;
   display: flex;
-  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
   align-items: center;
   gap: 8px;
 }
 .quick-actions button span {
-  font-size: 9px;
+  font-size: 11px;
 }
 .quick-actions button:hover {
   background: var(--primary-soft);
@@ -1719,10 +1723,7 @@ dialog::backdrop {
 }
 @media (min-width: 1400px) {
   .calendar-cell {
-    min-height: 89px;
-  }
-  .calendar-grid {
-    gap: 8px;
+    min-height: 76px;
   }
   .calendar-card {
     padding-top: 26px;
@@ -2052,7 +2053,6 @@ dialog::backdrop {
   }
   .summary-card .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
   }
   .stat-card,
   .summary-card .stat-card {
@@ -2070,7 +2070,7 @@ dialog::backdrop {
     font-size: 23px;
   }
   .target-block {
-    padding: 15px 12px;
+    padding-top: 14px;
   }
   .target-block > .split:first-child {
     font-size: 11px;
@@ -2875,7 +2875,6 @@ dialog::backdrop {
 /* Shared controls and surfaces for the four-screen mobile layout. */
 .mobile-page-title,
 .mobile-progress,
-.mobile-today,
 .mobile-planner-link.button {
   display: none;
 }
@@ -3060,6 +3059,7 @@ dialog::backdrop {
     font-size: 13px;
   }
   .mobile-nav > button.active {
+    background: var(--primary-soft);
     color: var(--primary);
     font-weight: 650;
   }
@@ -3078,49 +3078,45 @@ dialog::backdrop {
   }
   .mobile-progress {
     display: block;
-    padding: 10px 14px 12px;
-  }
-  .mobile-progress h2 {
-    font-size: 18px;
-    margin-bottom: 2px;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--soft);
   }
   .mobile-progress > div:first-of-type {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
     margin-bottom: 6px;
   }
   .mobile-progress strong {
-    font-size: 32px;
-    font-weight: 760;
-    line-height: 1.1;
+    font-size: 14px;
+    font-weight: 720;
     font-variant-numeric: tabular-nums;
   }
   .mobile-progress span {
-    padding-left: 12px;
-    border-left: 1px solid var(--border);
     color: var(--muted);
-    font-size: 14px;
+    font-size: 12px;
+  }
+  .mobile-progress span:last-child {
+    margin-left: auto;
   }
   .mobile-progress .progress-track {
-    height: 8px;
+    height: 4px;
     background: var(--border);
   }
   .mobile-progress .progress-track > div {
     background: var(--primary);
   }
   .calendar-layout > .calendar-card {
-    padding: 5px 8px 0;
+    padding: 8px 10px 0;
   }
   .month-controls {
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    margin: 0;
-    gap: 0;
-    text-align: center;
+    margin: 0 0 4px;
   }
   .month-controls h2 {
-    font-size: clamp(17px, 5.3vw, 23px);
+    font-size: clamp(16px, 4.8vw, 23px);
+    white-space: normal;
   }
   .month-controls .icon-button {
     width: 44px;
@@ -3132,11 +3128,10 @@ dialog::backdrop {
     width: 19px;
   }
   .month-controls .today-button {
-    display: none;
-  }
-  .mobile-today.button {
-    display: inline-flex;
-    margin-bottom: 12px;
+    min-height: 44px;
+    border-color: transparent;
+    background: var(--soft);
+    color: var(--primary);
   }
   .calendar-grid {
     gap: 0;
@@ -3244,7 +3239,8 @@ dialog::backdrop {
     display: flex;
     min-height: 48px;
     border-radius: 10px;
-    font-size: 17px;
+    font-size: 15px;
+    color: var(--primary);
   }
   .calendar-layout > .summary-card {
     margin-top: 4px;
@@ -3270,9 +3266,6 @@ dialog::backdrop {
   }
   .holidays-card .holiday-list {
     display: block;
-    max-height: 345px;
-    overflow-y: auto;
-    scrollbar-width: thin;
   }
   .holidays-card .holiday-row {
     min-height: 69px;
@@ -3301,6 +3294,7 @@ dialog::backdrop {
   }
   .holidays-card .holiday-description p {
     margin-top: 1px;
+    font-size: 11px;
   }
   .holidays-card .holiday-timing {
     display: none;
@@ -3351,7 +3345,8 @@ dialog::backdrop {
   .train-form input:not([type="checkbox"]),
   .train-form select {
     padding: 8px;
-    min-height: 38px;
+    min-height: 44px;
+    font-size: 16px;
     border-radius: 8px;
   }
   .train-form button[type="submit"] {
@@ -3447,14 +3442,5 @@ dialog::backdrop {
   }
   .calendar-layout {
     gap: 8px;
-  }
-  .mobile-progress {
-    padding-block: 8px;
-  }
-  .mobile-progress strong {
-    font-size: 27px;
-  }
-  .calendar-card .month-controls .icon-button {
-    height: 40px;
   }
 }
