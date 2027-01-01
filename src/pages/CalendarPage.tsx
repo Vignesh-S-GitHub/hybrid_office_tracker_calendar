@@ -25,6 +25,7 @@ import {
   calendarAttendance,
   holidayFor,
   holidayCatalogForYear,
+  holidayTypeLabel,
 } from "../lib/holidays";
 
 export function CalendarPage({
@@ -122,8 +123,9 @@ export function CalendarPage({
             const holiday = holidayFor(key);
             const suggested = inMonth && recommended.has(key);
             const planned = record?.phase === "planned";
+            const holidayLabel = holiday && holidayTypeLabel(holiday.type);
             const label = record
-              ? `${statusInfo[record.status].label}${planned ? ", planned" : ""}${holiday ? `, ${holiday.name}, All India holiday` : ""}`
+              ? `${record.status === "Holiday" && holidayLabel ? holidayLabel : statusInfo[record.status].label}${planned ? ", planned" : ""}${holiday ? `, ${holiday.name}` : ""}`
               : suggested
                 ? "Suggested office day"
                 : "No entry";
@@ -217,8 +219,7 @@ export function CalendarPage({
         <TargetProgress stats={stats} />
         {holidayCatalogForYear(Number(month.slice(0, 4))) && (
           <p className="small-text muted">
-            All India {month.slice(0, 4)} holidays included. Your entries take
-            priority.
+            India Post Tamil Nadu holidays included. Your entries take priority.
           </p>
         )}
         {(stats.planned > 0 || stats.plannedWFH > 0) && (

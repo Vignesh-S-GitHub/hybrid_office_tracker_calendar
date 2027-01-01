@@ -1,115 +1,116 @@
-/* global process, fetch, AbortSignal, console, URL */
+/* global process, console, URL */
 import { readFile, writeFile, rename, rm, appendFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
-import { setTimeout } from "node:timers/promises";
+import { chromium } from "playwright";
 import {
   buildCatalog,
+  holidayHeading,
+  holidayTable,
+  indiaPost,
   mergeCatalog,
-  NotPublishedError,
-  sources,
 } from "./holiday-sources.mjs";
 
-const dataPath = fileURLToPath(
-  new URL("../src/data/india-holidays.json", import.meta.url),
-);
+const dataPath = fileURLToPath(new URL("../src/data/india-holidays.json", import.meta.url));
 const { values } = parseArgs({
   options: {
     year: { type: "string" },
     "dry-run": { type: "boolean", default: false },
   },
 });
-const today = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-}).format(new Date());
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const year = Number(values.year || today.slice(0, 4));
 if (!Number.isInteger(year) || year < 2026 || year > 9998)
   throw new Error("Year must be an integer from 2026 to 9998.");
 
-async function request(url, options = {}) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    try {
-      const response = await fetch(url, {
-        ...options,
-        signal: AbortSignal.timeout(30_000),
-        redirect: "error",
-      });
-      if (!response.ok)
-        throw new Error(`Official source returned HTTP ${response.status}.`);
-      const body = await response.text();
-      if (body.length > 10_000_000)
-        throw new Error("Official source response exceeds size limit.");
-      return body;
-    } catch (error) {
-      if (attempt === 2) throw error;
-      await setTimeout(1000 * (attempt + 1));
+async function readOfficialTable() {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ locale: "en-IN", timezoneId: "Asia/Kolkata" });
+    page.setDefaultTimeout(30_000);
+    const response = await page.goto(indiaPost.url, { waitUntil: "load" });
+    if (!response?.ok() || new URL(page.url()).origin !== new URL(indiaPost.url).origin)
+      throw new Error(`India Post holiday page returned HTTP ${response?.status() ?? "unknown"} or redirected away.`);
+
+    const main = page.getByRole("main");
+    const yearControl = main.getByRole("combobox").filter({ hasText: /^\d{4}$/ });
+    if ((await yearControl.innerText()).trim() !== String(year)) {
+      await yearControl.click();
+      const yearOptions = main.getByRole("option");
+      await yearOptions.first().waitFor();
+      const option = yearOptions.filter({ hasText: new RegExp(`^${year}$`) });
+      if (!(await option.count())) {
+        const available = await yearOptions.allTextContents();
+        if (!available.every((text) => /^\d{4}$/.test(text.trim())))
+          throw new Error("India Post's year selector has changed.");
+        return undefined;
+      }
+      await option.click();
+      await main.getByRole("heading", { name: new RegExp(` Holidays - ${year}$`) }).waitFor();
     }
+    await page.getByRole("button", { name: indiaPost.circle, exact: true }).click();
+    const heading = page.getByRole("heading", { name: holidayHeading(year), exact: true });
+    const table = main.locator(`table[aria-label="${holidayTable(year)}"]`);
+    await heading.waitFor();
+    await table.locator('td[data-column-key="date"]').filter({
+      hasText: new RegExp(`-${year}$`),
+    }).first().waitFor({ state: "attached" });
+
+    return {
+      heading: (await heading.innerText()).trim(),
+      count: Number.parseInt(await main.getByText(/^\d+ holidays? found$/i).innerText(), 10),
+      ...await table.evaluate((element) => ({
+        label: element.getAttribute("aria-label"),
+        headers: Array.from(element.tHead.rows[0].cells, (cell) => cell.textContent.trim()),
+        rows: Array.from(element.tBodies[0].rows, (row) =>
+          Array.from(row.cells, (cell) => cell.textContent.replace(/\s+/g, " ").trim()),
+        ),
+      })),
+    };
+  } finally {
+    await browser.close();
   }
 }
 
 async function report(status, message, changed = false) {
   console.log(message);
   if (process.env.GITHUB_OUTPUT)
-    await appendFile(
-      process.env.GITHUB_OUTPUT,
-      `changed=${changed}\nyear=${year}\nstatus=${status}\n`,
-    );
+    await appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\nyear=${year}\nstatus=${status}\n`);
   if (process.env.GITHUB_STEP_SUMMARY)
     await appendFile(
       process.env.GITHUB_STEP_SUMMARY,
-      `## All India holiday refresh: ${year}\n\n${message}\n\nSources: [India Post](${sources.indiaPost}) and [India Portal](${sources.indiaPortal}).\n`,
+      `## Tamil Nadu holiday refresh for ${year}\n\n${message}\n\n[India Post's Tamilnadu Circle list](${indiaPost.url})\n`,
     );
 }
 
 try {
-  const [html, json] = await Promise.all([
-    request(sources.indiaPost),
-    request("https://www.india.gov.in/internal/cms", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        route: `/api/calendar-holidays?filters[date][$gte]=${year}-01-01&filters[date][$lte]=${year}-12-31&pagination[pageSize]=100`,
-      }),
-    }),
-  ]);
-  const document = JSON.parse(await readFile(dataPath, "utf8"));
-  const catalog = buildCatalog(year, html, JSON.parse(json), today);
-  const updated = `${JSON.stringify(mergeCatalog(document, catalog), null, 2)}\n`;
-  const changed = updated !== `${JSON.stringify(document, null, 2)}\n`;
-  const differences = catalog.holidays.filter(
-    (holiday) => holiday.date !== holiday.indiaPostDate,
-  ).length;
-  if (!values["dry-run"] && changed) {
-    // Validate everything first. A same-directory rename replaces the file only
-    // once a complete catalog is ready; all historical years stay in the file.
-    const temporary = `${dataPath}.${randomUUID()}.tmp`;
-    try {
-      await writeFile(temporary, updated, { flag: "wx" });
-      await rename(temporary, dataPath);
-    } finally {
-      await rm(temporary, { force: true });
-    }
-  }
-  await report(
-    values["dry-run"] ? "dry-run" : "verified",
-    `${values["dry-run"] ? "Dry run: " : ""}Verified ${catalog.holidays.length} All India holidays for ${year}; ${differences} source date difference(s), retained visibly. ${changed ? (values["dry-run"] ? "A catalog update is available; no files changed." : "Catalog updated, retaining historical years.") : "Catalog already up to date."}`,
-    changed && !values["dry-run"],
-  );
-} catch (error) {
-  if (error instanceof NotPublishedError) {
-    await report(
-      "not-published",
-      `${error.message} Existing calendars are unchanged. The next monthly run will retry.`,
-    );
+  const table = await readOfficialTable();
+  if (!table) {
+    await report("not-published", `India Post does not list ${year} yet. The refresh will retry on its next scheduled run.`);
   } else {
+    const document = JSON.parse(await readFile(dataPath, "utf8"));
+    const catalog = buildCatalog(year, table, today);
+    const updated = mergeCatalog(document, catalog);
+    const changed = updated !== document;
+    const dryRun = values["dry-run"];
+    if (!dryRun && changed) {
+      const temporary = `${dataPath}.${randomUUID()}.tmp`;
+      try {
+        await writeFile(temporary, `${JSON.stringify(updated, null, 2)}\n`, { flag: "wx" });
+        await rename(temporary, dataPath);
+      } finally {
+        await rm(temporary, { force: true });
+      }
+    }
+    const result = changed ? (dryRun ? "An update is available." : "Catalog updated.") : "Catalog is up to date.";
     await report(
-      "failed",
-      "Holiday source fetch or validation failed. Existing calendars are unchanged; inspect the job error before retrying.",
+      dryRun ? "dry-run" : "verified",
+      `Verified ${catalog.holidays.length} India Post Tamilnadu Circle holidays for ${year}. ${result}`,
+      changed && !dryRun,
     );
-    throw error;
   }
+} catch (error) {
+  await report("failed", "India Post's Tamilnadu Circle holiday list could not be verified. The catalog was not updated.");
+  throw error;
 }

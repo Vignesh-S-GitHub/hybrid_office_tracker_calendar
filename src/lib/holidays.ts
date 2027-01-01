@@ -4,17 +4,17 @@ import bundled from "../data/india-holidays.json";
 export interface IndiaHoliday {
   date: string;
   name: string;
-  indiaPostDate: string;
-  indiaPortalName: string;
+  type: string;
 }
 export interface HolidayCatalog {
   year: number;
   verifiedOn: string;
-  sources: { indiaPortal: string; indiaPost: string };
   holidays: readonly IndiaHoliday[];
 }
 export const holidayCatalogs: readonly HolidayCatalog[] = bundled.catalogs;
-export const holidaySources = holidayCatalogs[0].sources;
+export const holidaySource = bundled.source;
+export const holidayTypeLabel = (type: string) =>
+  type === "RH" ? "Restricted holiday" : "Closed holiday";
 export const holidayCatalogForYear = (year: number) =>
   holidayCatalogs.find((catalog) => catalog.year === year);
 
@@ -38,7 +38,7 @@ export function holidayFor(date: string): IndiaHoliday | undefined {
   )?.holidays.filter((holiday) => holiday.date === date);
   if (!matches?.length) return undefined;
   return {
-    ...matches[0],
+    ...(matches.find((holiday) => holiday.type === "CH") ?? matches[0]),
     name: matches.map((holiday) => holiday.name).join(" / "),
   };
 }
@@ -55,7 +55,7 @@ export function calendarAttendance(
         phase: "completed",
         notes: previous
           ? `${previous.notes} / ${holiday.name}`
-          : `${holiday.name} · All India holiday`,
+          : `${holiday.name} · Tamil Nadu postal circle`,
         updatedAt: `${catalog.verifiedOn}T00:00:00Z`,
       };
     }

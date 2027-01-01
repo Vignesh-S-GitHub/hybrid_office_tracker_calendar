@@ -5,7 +5,7 @@ import { Modal } from "./ui";
 import { statuses, statusInfo } from "../lib/status";
 import { localDate } from "../lib/dates";
 import type { Attendance, Phase, Status } from "../types";
-import { holidayFor, holidaySources } from "../lib/holidays";
+import { holidayFor, holidaySource, holidayTypeLabel } from "../lib/holidays";
 
 export function AttendanceEditor({
   date,
@@ -36,20 +36,13 @@ export function AttendanceEditor({
       {holiday && (
         <div className="official-holiday-notice">
           <strong>{holiday.name}</strong>
-          <p>All India holiday · {date.slice(0, 4)}</p>
+          <p>{holidayTypeLabel(holiday.type)} · Tamil Nadu postal circle</p>
           <p>
             Record attendance here if you worked. Clearing your entry restores
             the official holiday on the calendar.
           </p>
           <div>
-            <a
-              href={holidaySources.indiaPortal}
-              target="_blank"
-              rel="noreferrer"
-            >
-              India Portal
-            </a>
-            <a href={holidaySources.indiaPost} target="_blank" rel="noreferrer">
+            <a href={holidaySource.url} target="_blank" rel="noreferrer">
               India Post
             </a>
           </div>

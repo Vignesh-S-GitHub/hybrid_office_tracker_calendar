@@ -1,97 +1,414 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "source": {
+    "url": "https://www.indiapost.gov.in/holidays-list",
+    "circle": "Tamilnadu Circle"
+  },
   "catalogs": [
     {
       "year": 2026,
-      "verifiedOn": "2026-10-15",
-      "sources": {
-        "indiaPortal": "https://www.india.gov.in/calendar",
-        "indiaPost": "https://www.indiapost.gov.in/holidays-list"
-      },
+      "verifiedOn": "2027-01-01",
       "holidays": [
         {
-          "date": "2026-01-26",
-          "name": "Republic Day",
-          "indiaPostDate": "2026-01-26",
-          "indiaPortalName": "Republic Day"
+          "date": "2026-01-01",
+          "name": "New Year's Day",
+          "type": "RH"
         },
         {
-          "date": "2026-03-21",
-          "name": "Id-ul-Fitr",
-          "indiaPostDate": "2026-03-21",
-          "indiaPortalName": "Id- ul- Fitr"
+          "date": "2026-01-03",
+          "name": "Hazarat Ali's Birthday",
+          "type": "RH"
+        },
+        {
+          "date": "2026-01-14",
+          "name": "Makar Sankranti",
+          "type": "RH"
+        },
+        {
+          "date": "2026-01-16",
+          "name": "Thiruvalluvar Day",
+          "type": "RH"
+        },
+        {
+          "date": "2026-01-17",
+          "name": "Uzhavar Thirunal",
+          "type": "RH"
+        },
+        {
+          "date": "2026-01-23",
+          "name": "Sri Panchami, Basant Panchami",
+          "type": "RH"
+        },
+        {
+          "date": "2026-01-26",
+          "name": "REPUBLIC DAY",
+          "type": "CH"
+        },
+        {
+          "date": "2026-02-01",
+          "name": "Guru Ravidas Jayanti / Thai Poosam",
+          "type": "RH"
+        },
+        {
+          "date": "2026-02-12",
+          "name": "Birthday of Swami Dayanand Saraswati",
+          "type": "RH"
+        },
+        {
+          "date": "2026-02-15",
+          "name": "Maha Shivratri/Shivratri",
+          "type": "RH"
+        },
+        {
+          "date": "2026-02-19",
+          "name": "Shiva ji Jayanti",
+          "type": "RH"
+        },
+        {
+          "date": "2026-03-03",
+          "name": "Holika Dahan/Dolyatra",
+          "type": "RH"
+        },
+        {
+          "date": "2026-03-04",
+          "name": "Holi",
+          "type": "RH"
+        },
+        {
+          "date": "2026-03-19",
+          "name": "Chaitra Sukladi/Gudi Padava/Ugadi/Cheti Chand",
+          "type": "RH"
+        },
+        {
+          "date": "2026-03-20",
+          "name": "Jamat UI-Vida",
+          "type": "RH"
+        },
+        {
+          "date": "2026-03-26",
+          "name": "Ram Navami",
+          "type": "RH"
         },
         {
           "date": "2026-03-31",
-          "name": "Mahavir Jayanti",
-          "indiaPostDate": "2026-03-31",
-          "indiaPortalName": "Mahavir Jayanti"
+          "name": "MAHAVIR JAYANTI",
+          "type": "CH"
         },
         {
           "date": "2026-04-03",
-          "name": "Good Friday",
-          "indiaPostDate": "2026-04-03",
-          "indiaPortalName": "Good Friday"
+          "name": "GOOD FRIDAY",
+          "type": "CH"
+        },
+        {
+          "date": "2026-04-05",
+          "name": "Easter Day",
+          "type": "RH"
+        },
+        {
+          "date": "2026-04-14",
+          "name": "Dr B R AMBEDKAR BIRTHDAY",
+          "type": "CH"
+        },
+        {
+          "date": "2026-04-14",
+          "name": "Vaisakhi / Vishu/ Meshadi",
+          "type": "RH"
+        },
+        {
+          "date": "2026-04-15",
+          "name": "Vaisakhadi (Bengal )/ Bahag Bihu (Assam)",
+          "type": "RH"
         },
         {
           "date": "2026-05-01",
-          "name": "Buddha Purnima",
-          "indiaPostDate": "2026-05-01",
-          "indiaPortalName": "Budha Purnima"
+          "name": "BUDDHA PURNIMA",
+          "type": "CH"
         },
         {
-          "date": "2026-05-28",
-          "name": "Id-ul-Zuha",
-          "indiaPostDate": "2026-05-27",
-          "indiaPortalName": "Id- ul- Zuha (Bakrid)"
+          "date": "2026-05-09",
+          "name": "Birthday of Guru Rabindranath Tagore",
+          "type": "RH"
         },
         {
           "date": "2026-06-26",
-          "name": "Muharram",
-          "indiaPostDate": "2026-06-26",
-          "indiaPortalName": "Muharram"
+          "name": "MUHARRAM",
+          "type": "CH"
+        },
+        {
+          "date": "2026-07-16",
+          "name": "Rath Yatra",
+          "type": "RH"
         },
         {
           "date": "2026-08-15",
-          "name": "Independence Day",
-          "indiaPostDate": "2026-08-15",
-          "indiaPortalName": "Independence Day"
+          "name": "INDEPENDENCE DAY",
+          "type": "CH"
         },
         {
           "date": "2026-08-26",
-          "name": "Prophet Mohammad's Birthday (Id-e-Milad)",
-          "indiaPostDate": "2026-08-26",
-          "indiaPortalName": "Milad- un- Nabi or Id- e- Milad (Birthday of Prophet Mohammad)"
+          "name": "Onam or Thiru Onam Day",
+          "type": "RH"
+        },
+        {
+          "date": "2026-08-26",
+          "name": "PROPHET MOHAMMADS BIRTHDAY (ID-E-MILAD)",
+          "type": "CH"
+        },
+        {
+          "date": "2026-08-28",
+          "name": "Raksha Bandhan/Varalakshmi Vratham",
+          "type": "RH"
+        },
+        {
+          "date": "2026-09-04",
+          "name": "Janamashtami (Vaishnavi)",
+          "type": "RH"
         },
         {
           "date": "2026-10-02",
-          "name": "Mahatma Gandhi's Birthday",
-          "indiaPostDate": "2026-10-02",
-          "indiaPortalName": "Mahatma Gandhi's Birthday"
+          "name": "MAHATMA GANDHIS BIRTHDAY",
+          "type": "CH"
+        },
+        {
+          "date": "2026-10-10",
+          "name": "Mahalaya Amavasya",
+          "type": "RH"
+        },
+        {
+          "date": "2026-10-18",
+          "name": "Dussehra (Saptami)",
+          "type": "RH"
         },
         {
           "date": "2026-10-20",
-          "name": "Dussehra (Vijay Dashmi)",
-          "indiaPostDate": "2026-10-20",
-          "indiaPortalName": "Dussehra"
+          "name": "DUSSEHRA (VIJAY DASHMI)",
+          "type": "CH"
+        },
+        {
+          "date": "2026-10-26",
+          "name": "Maharishi Valmiki's Birthday",
+          "type": "RH"
+        },
+        {
+          "date": "2026-10-29",
+          "name": "Karaka Chaturthi (Karwa Chouth)",
+          "type": "RH"
         },
         {
           "date": "2026-11-08",
-          "name": "Diwali (Deepavali)",
-          "indiaPostDate": "2026-11-08",
-          "indiaPortalName": "Diwali (Deepavali)"
+          "name": "DIWALI (DEEPAVALI)",
+          "type": "CH"
+        },
+        {
+          "date": "2026-11-08",
+          "name": "Naraka Chaturdasi",
+          "type": "RH"
+        },
+        {
+          "date": "2026-11-09",
+          "name": "Govardhan Puja",
+          "type": "RH"
+        },
+        {
+          "date": "2026-11-11",
+          "name": "Bhai Duj",
+          "type": "RH"
+        },
+        {
+          "date": "2026-11-15",
+          "name": "Pratihar Shashthi/Surya Shashthi (Chhat Puja)",
+          "type": "RH"
         },
         {
           "date": "2026-11-24",
-          "name": "Guru Nanak's Birthday",
-          "indiaPostDate": "2026-11-24",
-          "indiaPortalName": "Guru Nanak's Birthday"
+          "name": "GURU NANAKS BIRTHDAY",
+          "type": "CH"
+        },
+        {
+          "date": "2026-11-24",
+          "name": "Guru Teg Bahadur's Martyrdom Day / Karthigai Deepam",
+          "type": "RH"
+        },
+        {
+          "date": "2026-12-24",
+          "name": "Christmas Eve",
+          "type": "RH"
         },
         {
           "date": "2026-12-25",
-          "name": "Christmas Day",
-          "indiaPostDate": "2026-12-25",
-          "indiaPortalName": "Christmas Day"
+          "name": "CHRISTMAS DAY",
+          "type": "CH"
+        }
+      ]
+    },
+    {
+      "year": 2027,
+      "verifiedOn": "2027-01-01",
+      "holidays": [
+        {
+          "date": "2027-01-01",
+          "name": "New year's Day",
+          "type": "RH"
+        },
+        {
+          "date": "2027-01-14",
+          "name": "Makar Sankranti",
+          "type": "RH"
+        },
+        {
+          "date": "2027-01-16",
+          "name": "Thiruvalluvar Day",
+          "type": "RH"
+        },
+        {
+          "date": "2027-01-22",
+          "name": "Thai Poosam",
+          "type": "RH"
+        },
+        {
+          "date": "2027-02-11",
+          "name": "Sri Panchami, Basant Panchami",
+          "type": "RH"
+        },
+        {
+          "date": "2027-02-19",
+          "name": "Shiva ji Jayanti",
+          "type": "RH"
+        },
+        {
+          "date": "2027-02-20",
+          "name": "Guru Ravidas Jayanti",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-02",
+          "name": "Birthday of Swami Dayanand Saraswati",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-05",
+          "name": "Jamat UI-Vida",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-06",
+          "name": "Mahasivaratri Shivratri",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-22",
+          "name": "Holika Dahan Dolyatra",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-23",
+          "name": "Holi",
+          "type": "RH"
+        },
+        {
+          "date": "2027-03-28",
+          "name": "Easter Day",
+          "type": "RH"
+        },
+        {
+          "date": "2027-04-07",
+          "name": "Chaitra Sukladi Gudi padava ugadi cheti chand",
+          "type": "RH"
+        },
+        {
+          "date": "2027-04-14",
+          "name": "Vaisakhi Vishu Meshadi Tamil new year",
+          "type": "RH"
+        },
+        {
+          "date": "2027-04-15",
+          "name": "Vaisakhadi Bengal Bahag Bihu Assam Ram Navami",
+          "type": "RH"
+        },
+        {
+          "date": "2027-05-09",
+          "name": "Birthday of Guru Rabindranath Tagore",
+          "type": "RH"
+        },
+        {
+          "date": "2027-07-05",
+          "name": "Rath Yatra",
+          "type": "RH"
+        },
+        {
+          "date": "2027-08-15",
+          "name": "Parsi new year Day Navroz",
+          "type": "RH"
+        },
+        {
+          "date": "2027-08-17",
+          "name": "Raksha Bandhan Varalakshmi Vratham",
+          "type": "RH"
+        },
+        {
+          "date": "2027-08-25",
+          "name": "Janamashtami Vaishnavi",
+          "type": "RH"
+        },
+        {
+          "date": "2027-09-12",
+          "name": "Onam or Thiru Onam Day",
+          "type": "RH"
+        },
+        {
+          "date": "2027-09-29",
+          "name": "Mahalaya Amavasya",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-06",
+          "name": "Dussehra Saptami",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-07",
+          "name": "Dussehra Mahashtami",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-15",
+          "name": "Maharishi Valmiki Birthday",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-18",
+          "name": "Karaka Chaturthi karwa chouth",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-30",
+          "name": "Govardhan Puja",
+          "type": "RH"
+        },
+        {
+          "date": "2027-10-31",
+          "name": "Bhai Duj",
+          "type": "RH"
+        },
+        {
+          "date": "2027-11-04",
+          "name": "Pratihar Shashthi / Surya Shashthi Chhat Puja",
+          "type": "RH"
+        },
+        {
+          "date": "2027-11-24",
+          "name": "Guru Teg Bahadurs Martyrdom Day Karthigai Deepam",
+          "type": "RH"
+        },
+        {
+          "date": "2027-12-12",
+          "name": "Hazarat Ali Brithday",
+          "type": "RH"
+        },
+        {
+          "date": "2027-12-24",
+          "name": "Christmas Eve",
+          "type": "RH"
         }
       ]
     }

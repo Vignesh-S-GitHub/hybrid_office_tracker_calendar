@@ -33,9 +33,6 @@
 .holiday-date-note {
   font-size: 11px;
 }
-.holiday-date-note p {
-  margin-top: 4px;
-}
 .holiday-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -105,20 +102,6 @@
 .holiday-row .icon-button {
   width: 33px;
   height: 36px;
-}
-.holiday-footer {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
-  margin-top: 21px;
-}
-.holiday-footer svg {
-  color: var(--holiday);
-  flex-shrink: 0;
-  margin-top: 2px;
 }
 .official-holiday-notice a:hover {
   text-decoration: underline;
@@ -196,9 +179,6 @@
   }
   .holiday-date-tile strong {
     font-size: 20px;
-  }
-  .holiday-footer {
-    font-size: 10px;
   }
 }
 

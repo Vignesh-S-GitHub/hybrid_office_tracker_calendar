@@ -1,9 +1,11 @@
 import { format } from "date-fns";
+import { ArrowRight } from "lucide-react";
 import {
-  ArrowRight,
-  CalendarDays,
-} from "lucide-react";
-import { activeHolidayCatalog, type HolidayCatalog } from "../lib/holidays";
+  activeHolidayCatalog,
+  holidaySource,
+  holidayTypeLabel,
+  type HolidayCatalog,
+} from "../lib/holidays";
 import { localDate } from "../lib/dates";
 
 export function HolidaysPage({
@@ -15,25 +17,22 @@ export function HolidaysPage({
   viewDate: (date: string) => void;
   catalog?: HolidayCatalog;
 }) {
-  const { year, holidays, sources, verifiedOn } = catalog;
-  const differences = holidays.filter(
-    (holiday) => holiday.date !== holiday.indiaPostDate,
-  );
+  const { year, holidays, verifiedOn } = catalog;
   return (
     <section
       className="card holidays-card"
-      aria-label={`All India Holidays - ${year}`}
+      aria-label={`Tamil Nadu Holidays - ${year}`}
     >
       <div className="holiday-page-heading">
         <div>
-          <h2 aria-label={`All India Holidays - ${year}`}>All India Holidays</h2>
-          <p className="muted small-text">{holidays.length} verified holidays</p>
+          <h2 aria-label={`Tamil Nadu Holidays - ${year}`}>Tamil Nadu Holidays</h2>
+          <p className="muted small-text">{holidays.length} listed holidays</p>
         </div>
         <span className="pill holiday-year">{year}</span>
       </div>
       {year !== Number(today.slice(0, 4)) && (
         <div className="notice holiday-date-note" role="status">
-          The {today.slice(0, 4)} list is still awaiting verification from both sources.
+          The {today.slice(0, 4)} India Post Tamil Nadu list is still awaiting verification.
           The dates below are for {year}.
         </div>
       )}
@@ -41,7 +40,7 @@ export function HolidaysPage({
         {holidays.map((holiday) => (
           <div
             className={`holiday-row ${holiday.date < today ? "past-holiday" : ""}`}
-            key={holiday.name}
+            key={`${holiday.date}-${holiday.name}-${holiday.type}`}
           >
             <div className="holiday-date-tile">
               <strong>{format(localDate(holiday.date), "dd")}</strong>
@@ -50,9 +49,7 @@ export function HolidaysPage({
             <div className="holiday-description">
               <h3>{holiday.name}</h3>
               <p>{format(localDate(holiday.date), "EEEE, d MMMM yyyy")}</p>
-              {holiday.date !== holiday.indiaPostDate && (
-                <small>Date updated from India Portal</small>
-              )}
+              <small>{holidayTypeLabel(holiday.type)}</small>
             </div>
             <span className="pill holiday-timing">
               {holiday.date < today
@@ -73,34 +70,21 @@ export function HolidaysPage({
         ))}
       </div>
       <p className="holiday-sources-footer">
-        <a aria-label="India Post All India list" href={sources.indiaPost} target="_blank" rel="noreferrer">India Post</a>
-        {" and "}
-        <a aria-label="India Portal calendar" href={sources.indiaPortal} target="_blank" rel="noreferrer">India Portal</a>
+        <a href={holidaySource.url} target="_blank" rel="noreferrer">
+          India Post · {holidaySource.circle}
+        </a>
       </p>
       <details className="holiday-details">
         <summary>About these dates</summary>
         <p className="holiday-scope">
-          Only the holidays in India Post’s All India {year} list, cross-checked
-          against India Portal’s central calendar. State, regional, and restricted
-          holidays are excluded.
+          This list follows India Post’s Tamil Nadu postal circle. Restricted
+          holidays may depend on your employer’s leave policy.
         </p>
-        {differences.map((holiday) => (
-          <div className="notice holiday-date-note" key={holiday.name}>
-            <strong>Source date difference: {holiday.name}</strong>
-            <p>
-              India Portal lists {format(localDate(holiday.date), "d MMMM yyyy")};
-              India Post lists{" "}
-              {format(localDate(holiday.indiaPostDate), "d MMMM yyyy")}. This
-              calendar uses India Portal’s date.
-            </p>
-          </div>
-        ))}
-        <p className="holiday-verified muted small-text">Verified {format(localDate(verifiedOn), "d MMM yyyy")}</p>
-        <p className="holiday-footer">
-          <CalendarDays size={16} />
+        <p className="holiday-scope">
           These dates appear automatically in your calendar and are excluded from
-          Smart WFO suggestions. Your saved attendance stays yours.
+          Smart WFO suggestions.
         </p>
+        <p className="holiday-verified muted small-text">Updated {format(localDate(verifiedOn), "d MMM yyyy")}</p>
       </details>
     </section>
   );

@@ -1,10 +1,16 @@
-name: Refresh All India holidays
+name: Refresh Tamil Nadu holidays
 
 on:
   schedule:
-    # 06:17 IST on the first of each month. January rolls over the year;
-    # subsequent checks retry late publication and verify official corrections.
-    - cron: "47 0 1 * *"
+    # 06:17 IST on January 1, plus weekly retries and source corrections.
+    - cron: "47 0 1 1 *"
+    - cron: "47 0 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/update-holidays.yml
+      - scripts/holiday-sources.mjs
+      - scripts/update-holidays.mjs
   workflow_dispatch:
     inputs:
       year:
@@ -13,7 +19,7 @@ on:
         required: false
         default: ""
       dry_run:
-        description: "Validate sources without committing or deploying"
+        description: "Validate India Post without committing or deploying"
         type: boolean
         required: false
         default: true
@@ -22,7 +28,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: all-india-holiday-refresh
+  group: tamil-nadu-holiday-refresh
   cancel-in-progress: false
 
 jobs:
@@ -43,11 +49,12 @@ jobs:
           node-version: "24"
           cache: npm
       - run: npm ci
-      - name: Fetch and validate both official sources
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Verify the India Post Tamilnadu Circle list
         id: update
         env:
           HOLIDAY_YEAR: ${{ inputs.year }}
-          DRY_RUN: ${{ inputs.dry_run || false }}
+          DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run || false }}
         shell: bash
         run: |
           args=()
@@ -57,7 +64,7 @@ jobs:
       - run: npm test
       - name: Commit the verified catalog
         id: commit
-        if: steps.update.outputs.status == 'verified'
+        if: steps.update.outputs.status == 'verified' && steps.update.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           HOLIDAY_YEAR: ${{ steps.update.outputs.year }}
@@ -65,13 +72,11 @@ jobs:
         shell: bash
         run: |
           git add src/data/india-holidays.json
-          if ! git diff --cached --quiet; then
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m "Refresh All India holidays for $HOLIDAY_YEAR"
-            # Credentials exist only in this step's environment, not Git config.
-            git -c 'credential.helper=!f() { printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' push origin "HEAD:$DEFAULT_BRANCH"
-          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Tamil Nadu holidays for $HOLIDAY_YEAR"
+          # Credentials exist only in this step's environment, not Git config.
+          git -c 'credential.helper=!f() { printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' push origin "HEAD:$DEFAULT_BRANCH"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   publish:
