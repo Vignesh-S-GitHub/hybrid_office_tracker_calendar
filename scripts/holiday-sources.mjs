@@ -13,6 +13,8 @@ const weekdays = [
 
 export const holidayHeading = (year) => `${indiaPost.circle} Holidays - ${year}`;
 export const holidayTable = (year) => `${indiaPost.circle} holidays ${year}`;
+export const indiaDate = (instant) =>
+  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(instant);
 
 function postalDate(text, year) {
   const match = /^(\d{1,2})-([a-z]+)-(\d{4})$/i.exec(text);

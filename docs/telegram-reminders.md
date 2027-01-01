@@ -60,10 +60,10 @@ References: [Telegram Bot API](https://core.telegram.org/bots/api), [bot deep li
 
 ## Calendar shortcuts
 
-Calendar shows a train icon on booking dates. Grey icons are estimates from saved future planned WFO visits: outward travel the previous day (clamped to today), return on the last WFO day, and a 60-day window at 08:00 IST. Confirm your actual boarding date and train origin offset in Trains. A saved journey overrides its estimate with its custom booking date, time and status. These markers do not create attendance or notifications.
+Calendar marks booking opening dates and travel dates for saved journeys. Select a marker to see the route, booking time, reminder status, and the option to mark attendance. **View journey** opens the matching journey in Trains.
 
-Tap a train icon for booking details, then Plan train or View reminder. Mark attendance remains available in that dialog. The Train booking card lists relevant office visits/journeys; tap a booking date to jump back to that month. A planned WFO day also offers Plan train for this visit in its date editor. Plan train opens the selected office visit with outward and return dates prefilled. Review stations/dates and Save reminder to schedule Telegram delivery. Guests can view estimates, but must sign in and explicitly import guest office plans if desired; guest records are never uploaded automatically.
+A planned WFO day still offers **Plan train** in its attendance editor. The journey form opens with the selected office visit and suggested travel dates filled in. Review the boarding date, booking window, and origin offset before saving the journey.
 
-Saved reminders refresh every 30 seconds and on returning online/visible. If they cannot load, Calendar remains usable and clearly shows estimates. Booked journeys and changed office plans display their saved/review status; account changes discard old reminder responses.
+Saved reminders refresh every 30 seconds and when the page is visible again or reconnects. The Trains tab shows connection and loading errors.
 
 Calendar also checks Telegram connection status: connected journeys show their next scheduled reminder time; disconnected journeys offer Connect Telegram. If the connection status alone is unavailable, the saved booking dates stay visible with a check-connection note.

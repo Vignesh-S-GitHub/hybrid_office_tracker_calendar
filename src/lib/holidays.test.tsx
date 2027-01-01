@@ -3,7 +3,6 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { calendarAttendance, holidayFor, holidaySource, holidayCatalogForYear } from "./holidays";
 import { emptyData } from "./storage";
-import { planMonth } from "./planner";
 import { statistics } from "./statistics";
 import { validDate } from "./dates";
 import { HolidaysPage } from "../pages/HolidaysPage";
@@ -100,33 +99,6 @@ describe("India Post Tamil Nadu holidays", () => {
     expect(statistics(data, "2026-11", "2027-01-01").Holiday).toBe(dates.size);
   });
 
-  it.each(["2026-01", "2026-11", "2027-01"])(
-    "excludes listed holidays from %s suggestions",
-    (month) => {
-      const data = emptyData();
-      data.settings.workingDays = [0, 1, 2, 3, 4, 5, 6];
-      data.settings.maxPerWeek = 7;
-      data.settings.preferredDays = [];
-      data.settings.avoidConsecutive = false;
-      data.settings.monthlyTarget = 31;
-      const plan = planMonth(data, month, "2026-01-01");
-      expect(plan.recommendations.length).toBeGreaterThan(0);
-      expect(plan.recommendations.every((row) => !holidayFor(row.date))).toBe(true);
-    },
-  );
-
-  it("does not offer WFH rescheduling on a listed holiday", () => {
-    const data = emptyData();
-    data.settings.protectWFH = false;
-    data.attendance[newYear] = {
-      status: "WFH",
-      phase: "planned",
-      notes: "Home",
-      updatedAt: "2026-12-15T12:00:00Z",
-    };
-    expect(planMonth(data, "2027-01", newYear).reschedulable).not.toContain(newYear);
-  });
-
   it("renders the current year, a single official source, and calendar shortcuts", async () => {
     const viewDate = vi.fn();
     const user = userEvent.setup();
@@ -150,8 +122,6 @@ describe("India Post Tamil Nadu holidays", () => {
         selected={null}
         setMonth={vi.fn()}
         edit={vi.fn()}
-        exportData={vi.fn()}
-        importData={vi.fn()}
       />,
     );
     expect(screen.getByRole("button", {

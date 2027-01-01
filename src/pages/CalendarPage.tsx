@@ -1,32 +1,15 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { format, isWeekend } from "date-fns";
-import {
-  Plus,
-  Download,
-  Upload,
-  CalendarCheck2,
-  Clock3,
-  TrainFront,
-} from "lucide-react";
+import { CalendarClock, Clock3, Plus, TrainFront } from "lucide-react";
 import { calendarTrainBookings } from "../lib/calendarTrains";
 import { guestTrainSnapshot, type TrainSnapshot } from "../hooks/useCalendarTrains";
-import {
-  CalendarTrainBooking,
-  CalendarBookingRows,
-} from "../components/CalendarTrainBooking";
-import { Modal } from "../components/ui";
+import { CalendarBookingRows } from "../components/CalendarTrainBooking";
+import { Modal, MonthControls, StatCards, TargetProgress } from "../components/ui";
 import type { TrackerData } from "../types";
-import { calendarDays, dateKey } from "../lib/dates";
+import { calendarDays, dateKey, localDate } from "../lib/dates";
 import { statistics } from "../lib/statistics";
-import { planMonth } from "../lib/planner";
-import { MonthControls, Progress, StatCards, TargetProgress } from "../components/ui";
 import { statusInfo, statuses } from "../lib/status";
-import {
-  calendarAttendance,
-  holidayFor,
-  holidayCatalogForYear,
-  holidayTypeLabel,
-} from "../lib/holidays";
+import { calendarAttendance, holidayFor, holidayTypeLabel } from "../lib/holidays";
 
 export function CalendarPage({
   data,
@@ -35,8 +18,6 @@ export function CalendarPage({
   selected,
   setMonth,
   edit,
-  exportData,
-  importData,
   saved = guestTrainSnapshot,
   openTrains,
 }: {
@@ -46,244 +27,128 @@ export function CalendarPage({
   setMonth: (month: string) => void;
   selected: string | null;
   edit: (date: string) => void;
-  exportData: () => void;
-  importData: () => void;
   saved?: TrainSnapshot;
   openTrains: (officeDate?: string, journeyId?: string) => void;
 }) {
-  const bookings = saved.loading
-    ? []
-    : calendarTrainBookings(data, saved.reminders, today);
-  const [bookingDialog, setBookingDialog] = useState<string | null>(null);
-  const [bookingDay, setBookingDay] = useState<string | null>(null);
-  const calendar = useRef<HTMLElement>(null);
-  const showBookingDate = (date: string) => {
-    setMonth(date.slice(0, 7));
-    setBookingDay(date);
-    calendar.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  };
+  const bookings = calendarTrainBookings(data, saved.reminders);
+  const [trainDate, setTrainDate] = useState<string | null>(null);
+  const dateBookings = trainDate
+    ? bookings.filter((item) => item.date === trainDate || item.journeyDate === trainDate)
+    : [];
   const stats = statistics(data, month, today);
-  const monthName = format(new Date(`${month}-01T12:00:00`), "MMMM yyyy");
+  const monthName = format(localDate(month), "MMMM yyyy");
   const attendance = calendarAttendance(data);
-  const recommended = new Set(
-    planMonth(data, month, today).recommendations.map((row) => row.date),
-  );
   const days = calendarDays(month, data.settings.weekStartsOn).filter(
     (day) => data.settings.showWeekends || !isWeekend(day),
   );
-  const weekdays =
-    data.settings.weekStartsOn === 0
-      ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-      : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const weekdays = data.settings.weekStartsOn === 0
+    ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const visibleWeekdays = weekdays.filter(
     (day) => data.settings.showWeekends || (day !== "Sun" && day !== "Sat"),
   );
+  const visibleDates = new Set(days.map(dateKey));
+  const bookingDates = new Set(bookings.map((item) => item.date));
+  const journeyDates = new Set(bookings.map((item) => item.journeyDate));
   return (
     <div className="calendar-layout">
-      <section className="card calendar-card" ref={calendar}>
+      <section className="card calendar-card" aria-label="Attendance calendar">
         <MonthControls month={month} onChange={setMonth} today={today} />
-        <div className="mobile-progress" aria-label="Monthly office days">
-          <div>
-            <span>Office days</span>
-            <strong>{stats.WFO} of {stats.target}</strong>
-            <span>{stats.planned} planned</span>
-          </div>
-          <Progress
-            value={stats.actualPercent}
-            label="Monthly office days completed"
-          />
-        </div>
         <div
+          key={month}
           className="calendar-grid"
-          style={{
-            gridTemplateColumns: `repeat(${visibleWeekdays.length}, minmax(0, 1fr))`,
-          }}
+          style={{ gridTemplateColumns: `repeat(${visibleWeekdays.length}, minmax(0, 1fr))` }}
         >
           {visibleWeekdays.map((day) => (
-            <div
-              className={`weekday ${day === "Sun" || day === "Sat" ? "weekend-label" : ""}`}
-              key={day}
-            >
-              {day}
-            </div>
+            <div className="weekday" key={day}>{day}</div>
           ))}
           {days.map((day) => {
-            const key = dateKey(day),
-              record = attendance[key],
-              inMonth = key.startsWith(month);
-            const trainBookings = bookings.filter((item) => item.date === key);
-            const bookingState = trainBookings.some(
-              (item) =>
-                item.status === "pending" || item.status === "needs_review",
-            )
-              ? "pending"
-              : trainBookings.every((item) => item.status === "booked")
-                ? "booked"
-                : "estimate";
-            const holiday = holidayFor(key);
-            const suggested = inMonth && recommended.has(key);
+            const date = dateKey(day);
+            const record = attendance[date];
+            const holiday = holidayFor(date);
+            const bookingDay = bookingDates.has(date);
+            const journeyDay = journeyDates.has(date);
             const planned = record?.phase === "planned";
-            const holidayLabel = holiday && holidayTypeLabel(holiday.type);
-            const label = record
-              ? `${record.status === "Holiday" && holidayLabel ? holidayLabel : statusInfo[record.status].label}${planned ? ", planned" : ""}${holiday ? `, ${holiday.name}` : ""}`
-              : suggested
-                ? "Suggested office day"
-                : "No entry";
+            const status = record && statusInfo[record.status];
+            const statusLabel = record?.status === "Holiday" && holiday
+              ? holidayTypeLabel(holiday.type)
+              : status?.label ?? "No entry";
+            const label = [
+              format(day, "MMMM d, yyyy"),
+              statusLabel + (planned ? ", planned" : ""),
+              holiday?.name,
+              bookingDay && "Train booking",
+              journeyDay && "Train journey",
+            ].filter(Boolean).join(", ");
+            const className = [
+              "calendar-cell", !date.startsWith(month) && "outside",
+              isWeekend(day) && "weekend", status?.className, planned && "planned",
+              date === today && "today", date === selected && "selected",
+              (bookingDay || journeyDay) && "has-train",
+            ].filter(Boolean).join(" ");
             return (
               <button
-                key={key}
-                aria-label={`${format(day, "MMMM d, yyyy")}, ${label}${trainBookings.length ? `, Train booking${bookingState === "estimate" ? " estimate" : bookingState === "booked" ? " booked" : ""}` : ""}`}
-                aria-current={key === today ? "date" : undefined}
-                title={
-                  [holiday?.name, record?.notes].filter(Boolean).join(" · ") ||
-                  label
-                }
-                className={`calendar-cell ${!inMonth ? "outside" : ""} ${isWeekend(day) ? "weekend" : ""} ${record ? statusInfo[record.status].className : ""} ${planned ? "planned" : ""} ${suggested ? "suggested" : ""} ${key === today ? "today" : ""} ${key === selected || key === bookingDay ? "selected" : ""} ${trainBookings.length ? `booking-${bookingState}` : ""}`}
-                onClick={() =>
-                  trainBookings.length ? setBookingDialog(key) : edit(key)
-                }
+                key={date}
+                aria-label={label}
+                aria-current={date === today ? "date" : undefined}
+                title={record?.notes || label}
+                className={className}
+                onClick={() => bookingDay || journeyDay ? setTrainDate(date) : edit(date)}
               >
                 <span className="day-number">
                   <span className="calendar-date-label">{format(day, "d")}</span>
-                  {(planned || trainBookings.length > 0) && (
-                    <span className="calendar-date-icons" aria-hidden="true">
-                      {planned && <Clock3 className="calendar-plan-icon" />}
-                      {trainBookings.length > 0 && (
-                        <TrainFront className="calendar-booking-icon" />
-                      )}
-                    </span>
-                  )}
                 </span>
-                <span
-                  className={`day-dot ${record ? statusInfo[record.status].className : suggested ? "suggestion-dot" : "unmarked"}`}
-                />
+                <span className="date-indicators" aria-hidden="true">
+                  {status && <status.Icon className={`attendance-key ${status.className}`} />}
+                  {planned && <Clock3 />}
+                  {bookingDay && <CalendarClock />}
+                  {journeyDay && <TrainFront />}
+                </span>
                 {record && (
                   <span className="cell-caption">
-                    {holiday && !data.attendance[key]
-                      ? holiday.name
-                      : record.status}
-                    {planned ? " · Plan" : ""}
+                    {holiday && !data.attendance[date] ? holiday.name : record.status}
                   </span>
                 )}
-                {suggested && <span className="cell-caption">Suggested</span>}
               </button>
             );
           })}
         </div>
-        <div className="legend">
+        <div className="legend" aria-label="Calendar key">
           {statuses.map((status) => {
             const { Icon, className } = statusInfo[status];
-            return (
-              <span key={status}>
-                <Icon className={`attendance-key ${className}`} aria-hidden="true" />
-                {status}
-              </span>
-            );
+            return <span key={status}><Icon className={`attendance-key ${className}`} aria-hidden="true" />{status}</span>;
           })}
-          <span>
-            <Clock3 className="attendance-key office plan-key" aria-hidden="true" />
-            WFO plan
-          </span>
-          <span>
-            <Clock3 className="attendance-key home plan-key" aria-hidden="true" />
-            WFH plan
-          </span>
-          <span className="calendar-extra-legend"><i className="dot unmarked" /> No entry</span>
-          <span className="calendar-extra-legend"><i className="dot suggestion-dot" /> Suggested</span>
-          {!!bookings.length && (
-            <span className="calendar-train-legend">
-              <TrainFront aria-hidden="true" />
-              Train booking
-            </span>
+          {[...visibleDates].some((date) => attendance[date]?.phase === "planned") && (
+            <span><Clock3 aria-hidden="true" /> Planned</span>
+          )}
+          {[...bookingDates].some((date) => visibleDates.has(date)) && (
+            <span><CalendarClock aria-hidden="true" /> Booking opens</span>
+          )}
+          {[...journeyDates].some((date) => visibleDates.has(date)) && (
+            <span><TrainFront aria-hidden="true" /> Train journey</span>
           )}
         </div>
-        <div className="calendar-tip">
-          <CalendarCheck2 size={16} />
-          <span>Select a date to mark attendance.</span>
-        </div>
       </section>
-      <button
-        className="button mobile-planner-link"
-        onClick={() => {
-          const planner = document.getElementById("smart-wfo-planner");
-          planner?.focus({ preventScroll: true });
-          planner?.scrollIntoView?.({ block: "start" });
-        }}
-      >
-        <CalendarCheck2 size={20} />
-        Smart WFO Planner
-      </button>
-      <aside className="card summary-card">
-        <h2>{monthName} summary</h2>
+      <aside className="card summary-card" aria-labelledby="month-summary">
+        <h2 id="month-summary">{monthName} summary</h2>
         <StatCards stats={stats} />
         <TargetProgress stats={stats} />
-        {holidayCatalogForYear(Number(month.slice(0, 4))) && (
-          <p className="small-text muted">
-            India Post Tamil Nadu holidays included. Your entries take priority.
-          </p>
-        )}
-        {(stats.planned > 0 || stats.plannedWFH > 0) && (
-          <p className="small-text muted">
-            Plans: {stats.planned} WFO · {stats.plannedWFH} WFH. Plans are
-            separate from completed totals.
-          </p>
-        )}
+        {stats.plannedWFH > 0 && <p className="small-text muted">{stats.plannedWFH} planned WFH</p>}
         <button
           className="button primary full mark-button"
           onClick={() => edit(today.startsWith(month) ? today : `${month}-01`)}
         >
-          <Plus size={20} />
-          Mark a day
+          <Plus size={18} aria-hidden="true" /> Mark a day
         </button>
-        <CalendarTrainBooking
-          bookings={bookings}
-          month={month}
-          openTrains={openTrains}
-          showDate={showBookingDate}
-          error={saved.error}
-          loading={saved.loading}
-          refresh={saved.refresh}
-          connected={saved.connected}
-        />
-        <div className="quick-actions">
-          <h3>Quick actions</h3>
-          <div>
-            <button onClick={exportData}>
-              <Download size={21} />
-              <span>Export JSON</span>
-            </button>
-            <button onClick={importData}>
-              <Upload size={21} />
-              <span>Import data</span>
-            </button>
-          </div>
-        </div>
       </aside>
-      {bookingDialog && (
+      {trainDate && (
         <Modal
-          title={`Train bookings · ${format(new Date(bookingDialog + "T12:00:00"), "d MMM yyyy")}`}
-          onClose={() => setBookingDialog(null)}
+          title={`Train dates · ${format(localDate(trainDate), "d MMM yyyy")}`}
+          onClose={() => setTrainDate(null)}
         >
-          <CalendarBookingRows
-            bookings={bookings.filter((item) => item.date === bookingDialog)}
-            connected={saved.connected}
-            openTrains={openTrains}
-          />
-          {bookings.some(
-            (item) => item.date === bookingDialog && item.status === "estimate",
-          ) && (
-            <p className="calendar-train-help">
-              Estimates use 60 days before travel. Confirm the train’s origin
-              date in Trains before saving notifications.
-            </p>
-          )}
-          <button
-            className="button full"
-            onClick={() => {
-              edit(bookingDialog);
-              setBookingDialog(null);
-            }}
-          >
+          <CalendarBookingRows bookings={dateBookings} connected={saved.connected} openTrains={openTrains} />
+          {dateBookings.length === 0 && <p>No saved journeys for this date.</p>}
+          <button className="button full" onClick={() => { edit(trainDate); setTrainDate(null); }}>
             Mark attendance
           </button>
         </Modal>

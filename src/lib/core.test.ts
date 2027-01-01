@@ -4,7 +4,6 @@ import {
   localDate,
   monthDays,
   calendarDays,
-  weekKey,
   validDate,
 } from "./dates";
 import {
@@ -16,7 +15,6 @@ import {
   STORAGE_KEY,
 } from "./storage";
 import { statistics } from "./statistics";
-import { planMonth } from "./planner";
 import type { Phase, Status, TrackerData } from "../types";
 
 const today = "2026-10-15";
@@ -107,158 +105,6 @@ describe("attendance calculations", () => {
       WFH: 0,
       plannedWFH: 1,
       recorded: statistics(emptyData(), "2026-10", today).recorded,
-    });
-  });
-});
-describe("smart office scheduling", () => {
-  it("is deterministic, in month, unique, and never recommends past dates or weekends", () => {
-    const data = emptyData();
-    const plan = planMonth(data, "2026-10", today);
-    expect(plan.recommendations).toEqual(
-      planMonth(data, "2026-10", today).recommendations,
-    );
-    const dates = plan.recommendations.map((row) => row.date);
-    expect(new Set(dates).size).toBe(dates.length);
-    expect(
-      dates.every(
-        (date) =>
-          date >= today &&
-          date.startsWith("2026-10") &&
-          ![0, 6].includes(localDate(date).getDay()),
-      ),
-    ).toBe(true);
-  });
-  it("never replaces leave, holidays, WFH or existing office records", () => {
-    const data = emptyData();
-    mark(data, "2026-10-15", "Holiday");
-    mark(data, "2026-10-16", "Leave");
-    mark(data, "2026-10-19", "WFH", "planned");
-    mark(data, "2026-10-20", "WFO", "planned");
-    data.settings.protectWFH = false;
-    const plan = planMonth(data, "2026-10", today);
-    expect(
-      plan.recommendations.every((row) => !data.attendance[row.date]),
-    ).toBe(true);
-    expect(plan.reschedulable).toContain("2026-10-19");
-    expect(plan.planned).toBe(1);
-  });
-  it("uses preferred weekdays and avoids adjacent office dates when feasible", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 4;
-    data.settings.preferredDays = [1, 3, 5];
-    const plan = planMonth(data, "2026-10", today),
-      dates = plan.recommendations.map((row) => row.date);
-    expect(dates).toHaveLength(4);
-    expect(
-      dates.every((date) => [1, 3, 5].includes(localDate(date).getDay())),
-    ).toBe(true);
-    expect(
-      dates.every(
-        (date, index) =>
-          !index ||
-          (+localDate(date) - +localDate(dates[index - 1])) / 86400000 > 1,
-      ),
-    ).toBe(true);
-  });
-  it("honors weekly maximum including existing records across month boundaries", () => {
-    const data = emptyData();
-    data.settings.maxPerWeek = 1;
-    mark(data, "2026-09-30", "WFO");
-    mark(data, "2026-10-13", "WFO");
-    const plan = planMonth(data, "2026-10", "2026-10-01");
-    const counts: Record<string, number> = {};
-    for (const date of [
-      ...Object.keys(data.attendance),
-      ...plan.recommendations.map((row) => row.date),
-    ])
-      counts[weekKey(date)] = (counts[weekKey(date)] ?? 0) + 1;
-    expect(Object.values(counts).every((count) => count <= 1)).toBe(true);
-    expect(plan.recommendations.some((row) => row.date <= "2026-10-04")).toBe(
-      false,
-    );
-  });
-  it("reports weekly capacity instead of just raw available dates", () => {
-    const data = emptyData();
-    data.settings.maxPerWeek = 1;
-    const plan = planMonth(data, "2026-10", today);
-    expect(plan.capacity).toBe(3);
-    expect(plan.eligible).toBeGreaterThan(3);
-    expect(plan.impossible).toBe(true);
-  });
-  it("distinguishes flexible preferences from impossible hard constraints", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 3;
-    data.settings.preferredDays = [2];
-    const plan = planMonth(data, "2026-10", "2026-10-26");
-    expect(plan.relaxed).toBe(true);
-    expect(plan.impossible).toBe(false);
-    expect(plan.recommendations).toHaveLength(3);
-    data.settings.monthlyTarget = 10;
-    expect(planMonth(data, "2026-10", "2026-10-26").impossible).toBe(true);
-  });
-  it("does not suggest dates for completed targets or historical months", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 1;
-    mark(data, "2026-10-01", "WFO");
-    expect(planMonth(data, "2026-10", today).recommendations).toHaveLength(0);
-    expect(planMonth(data, "2026-09", today).historical).toBe(true);
-    expect(planMonth(data, "2026-09", today).recommendations).toHaveLength(0);
-  });
-  it("supports future month planning without completed attendance", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 3;
-    const plan = planMonth(data, "2026-11", today);
-    expect(plan.recommendations).toHaveLength(3);
-    expect(plan.WFO).toBe(0);
-    expect(
-      plan.recommendations.every((row) => row.date.startsWith("2026-11")),
-    ).toBe(true);
-  });
-  it("handles month end, a leap day, and explicitly configured weekend work", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 1;
-    expect(
-      planMonth(data, "2026-10", "2026-10-31").recommendations,
-    ).toHaveLength(0);
-    data.settings.workingDays = [6];
-    data.settings.preferredDays = [6];
-    expect(
-      planMonth(data, "2026-10", "2026-10-31").recommendations[0].date,
-    ).toBe("2026-10-31");
-    data.settings.workingDays = [2];
-    data.settings.preferredDays = [2];
-    expect(
-      planMonth(data, "2028-02", "2028-02-29").recommendations[0].date,
-    ).toBe("2028-02-29");
-  });
-  it("replans after acceptance, rejection, and holiday changes", () => {
-    const data = emptyData();
-    data.settings.monthlyTarget = 3;
-    const first = planMonth(data, "2026-10", today).recommendations[0].date;
-    mark(data, first, "WFO", "planned");
-    expect(planMonth(data, "2026-10", today).recommendations).toHaveLength(2);
-    const rejected = planMonth(data, "2026-10", today).recommendations[0].date;
-    data.rejected["2026-10"] = [rejected];
-    expect(
-      planMonth(data, "2026-10", today).recommendations.every(
-        (row) => row.date !== rejected && row.date !== first,
-      ),
-    ).toBe(true);
-    const holiday = planMonth(data, "2026-10", today).recommendations[0].date;
-    mark(data, holiday, "Holiday");
-    expect(
-      planMonth(data, "2026-10", today).recommendations.every(
-        (row) => row.date !== holiday,
-      ),
-    ).toBe(true);
-  });
-  it("does not suggest dates when no working days are configured", () => {
-    const data = emptyData();
-    data.settings.workingDays = [];
-    expect(planMonth(data, "2026-10", today)).toMatchObject({
-      capacity: 0,
-      impossible: true,
-      recommendations: [],
     });
   });
 });

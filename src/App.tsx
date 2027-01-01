@@ -22,7 +22,6 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { TrainsPage } from "./pages/TrainsPage";
 import { HolidaysPage } from "./pages/HolidaysPage";
 import { BrandMark } from "./components/BrandMark";
-import { Planner } from "./components/Planner";
 import { Modal } from "./components/ui";
 import { Account } from "./components/Account";
 import { AttendanceEditor } from "./components/AttendanceEditor";
@@ -34,7 +33,6 @@ import {
 } from "./lib/storage";
 import { validMonth } from "./lib/dates";
 import { targetFor } from "./lib/statistics";
-import { planMonth } from "./lib/planner";
 
 const pages = [
   { key: "calendar", label: "Calendar", Icon: CalendarDays },
@@ -188,36 +186,6 @@ export default function App() {
       });
     else save();
   };
-  const apply = (dates: string[]) => {
-    if (locked) return;
-    const eligible = new Set(
-      planMonth(data, month, today).recommendations.map((row) => row.date),
-    );
-    const accepted = dates.filter(
-      (date) => eligible.has(date) && !data.attendance[date],
-    );
-    if (!accepted.length) return;
-    const attendance = { ...data.attendance };
-    accepted.forEach((date) => {
-      attendance[date] = {
-        status: "WFO",
-        phase: "planned",
-        notes: "Office day planned with Smart WFO Planner.",
-        updatedAt: new Date().toISOString(),
-      };
-    });
-    commit({
-      ...data,
-      attendance,
-      monthlyTargets: {
-        ...data.monthlyTargets,
-        [month]: targetFor(data, month),
-      },
-    });
-    setToast(
-      `${accepted.length} office ${accepted.length === 1 ? "day" : "days"} planned. Confirm completion after attending.`,
-    );
-  };
   const exportData = () => {
     try {
       if (locked) downloadBackup(localStorage.getItem(STORAGE_KEY) ?? "", true);
@@ -264,6 +232,12 @@ export default function App() {
   const accountContentReady = !restoring || page === "holidays";
   return (
     <>
+      <a className="skip-link" href="#main-content" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main-content")?.focus();
+      }}>
+        Skip to content
+      </a>
       <header className="app-header">
         <div className="header-inner">
           <a
@@ -319,6 +293,7 @@ export default function App() {
       <main
         className="app-main"
         id="main-content"
+        tabIndex={-1}
         data-page={page}
         aria-busy={!accountContentReady}
       >
@@ -364,8 +339,6 @@ export default function App() {
             selected={selected}
             setMonth={setMonth}
             edit={edit}
-            exportData={exportData}
-            importData={() => fileInput.current?.click()}
           />
         )}
         {accountContentReady && page === "trains" && (
@@ -407,31 +380,7 @@ export default function App() {
             }
           />
         )}
-        {accountContentReady && page === "calendar" && (
-          <Planner
-            data={data}
-            month={month}
-            today={today}
-            apply={apply}
-            reject={(date) =>
-              commit({
-                ...data,
-                rejected: {
-                  ...data.rejected,
-                  [month]: [...(data.rejected[month] ?? []), date],
-                },
-              })
-            }
-            regenerate={() => {
-              commit({ ...data, rejected: { ...data.rejected, [month]: [] } });
-              setToast(
-                "Excluded dates are eligible again.",
-              );
-            }}
-            edit={edit}
-            settings={() => navigate("settings")}
-          />
-        )}
+
       </main>
       <nav className="mobile-nav" aria-label="Mobile navigation">
         {pages.map(({ key, label, Icon }) => (

@@ -2,15 +2,16 @@ name: Refresh Tamil Nadu holidays
 
 on:
   schedule:
-    # 06:17 IST on January 1, plus weekly retries and source corrections.
-    - cron: "47 0 1 1 *"
-    - cron: "47 0 * * 1"
+    # 06:17 IST daily during the January rollover, then weekly.
+    - cron: "47 0 * 1 *"
+    - cron: "47 0 * 2-12 1"
   push:
     branches: [main]
     paths:
       - .github/workflows/update-holidays.yml
       - scripts/holiday-sources.mjs
       - scripts/update-holidays.mjs
+      - scripts/holiday-sources.test.mjs
   workflow_dispatch:
     inputs:
       year:
@@ -44,6 +45,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "24"
@@ -54,7 +56,7 @@ jobs:
         id: update
         env:
           HOLIDAY_YEAR: ${{ inputs.year }}
-          DRY_RUN: ${{ github.event_name == 'push' || inputs.dry_run || false }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
         shell: bash
         run: |
           args=()
@@ -62,22 +64,40 @@ jobs:
           if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
           npm run holidays:update -- "${args[@]}"
       - run: npm test
-      - name: Commit the verified catalog
+      - name: Save the monthly verification record and any new dates
         id: commit
-        if: steps.update.outputs.status == 'verified' && steps.update.outputs.changed == 'true'
+        if: ${{ !inputs.dry_run && (steps.update.outputs.status == 'verified' || steps.update.outputs.status == 'not-published') }}
         env:
           GH_TOKEN: ${{ github.token }}
           HOLIDAY_YEAR: ${{ steps.update.outputs.year }}
+          RESULT: ${{ steps.update.outputs.status }}
+          CATALOG_CHANGED: ${{ steps.update.outputs.changed }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         shell: bash
         run: |
-          git add src/data/india-holidays.json
+          # Record one official check per month even when the dates are stable.
+          # Public-repository schedules can be disabled after 60 idle days.
+          MONTH=$(TZ=Asia/Kolkata date +%Y-%m)
+          CHECK_FILE=.github/holiday-refresh-status.json
+          if ! test -f "$CHECK_FILE" || ! grep -Fq "\"month\": \"$MONTH\"" "$CHECK_FILE" || [[ "$CATALOG_CHANGED" == "true" ]]; then
+            printf '{\n  "month": "%s",\n  "year": %s,\n  "result": "%s"\n}\n' "$MONTH" "$HOLIDAY_YEAR" "$RESULT" > "$CHECK_FILE"
+            git add "$CHECK_FILE"
+          fi
+          if [[ "$CATALOG_CHANGED" == "true" ]]; then
+            git add src/data/india-holidays.json
+            MESSAGE="Refresh Tamil Nadu holidays for $HOLIDAY_YEAR"
+          else
+            MESSAGE="Record India Post holiday check for $MONTH"
+          fi
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "Refresh Tamil Nadu holidays for $HOLIDAY_YEAR"
+          git commit -m "$MESSAGE"
           # Credentials exist only in this step's environment, not Git config.
           git -c 'credential.helper=!f() { printf "username=x-access-token\npassword=%s\n" "$GH_TOKEN"; }; f' push origin "HEAD:$DEFAULT_BRANCH"
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          if [[ "$CATALOG_CHANGED" == "true" ]]; then
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
 
   publish:
     needs: refresh

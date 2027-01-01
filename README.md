@@ -16,20 +16,14 @@
 
 ---
 
-**Plan. Track. Stay balanced.** A private hybrid-work calendar with a deterministic office-day planner, with optional account login and cross-device SQLite sync.
-
-| Calendar                   | Monthly summary               | Smart planner                 | Your data                  |
-| -------------------------- | ----------------------------- | ----------------------------- | -------------------------- |
-| WFO, WFH, leave & holidays | Actual and projected progress | Working-day and weekly limits | SQLite sync + JSON backups |
+Track office and home days in a calendar with monthly attendance totals, optional account sync, and train reminders.
 
 ## ✨ What it does
 
 - Responsive desktop calendar with a summary beside it, and fixed bottom navigation on mobile.
 - Edit any date, attach notes, and save one attendance status per day.
-- Keep **completed**, **planned**, and **suggested** office days separate. Past plans never silently become completed attendance.
+- Mark office and home days as planned or completed.
 - Track monthly targets, save month-specific overrides, and review previous months without losing data.
-- Plan office days around working weekdays, preferred weekdays, holidays, leave, weekly limits, and existing commitments.
-- Review clear feasibility alerts, accept or exclude individual suggestions, apply a complete plan, and regenerate suggestions.
 - Choose light, dark, or system appearance; configure calendar week start, weekend visibility, and starting month.
 - Export and restore validated JSON backups, with confirmation before replacement or reset.
 - Install as a PWA and use it offline after the first successful production visit and service-worker activation.
@@ -40,13 +34,13 @@ Guest mode needs no account. Optional email/password login adds cross-device syn
 
 The tracker uses [India Post’s holiday list](https://www.indiapost.gov.in/holidays-list). On that page select **Tamilnadu Circle** and the year. The app shows both restricted (RH) and closed (CH) holidays when India Post lists them. Restricted holidays may depend on your employer’s leave policy.
 
-The calendar counts the listed holidays once per date and excludes them from Smart WFO recommendations. Saved attendance overrides the displayed status. Clearing a personal entry restores the listed holiday. The dates are bundled for offline use.
+The calendar counts the listed holidays once per date. Saved attendance overrides the displayed status. Clearing a personal entry restores the listed holiday. The dates are bundled for offline use.
 
 ### Automatic yearly updates
 
-The [Refresh Tamil Nadu holidays workflow](.github/workflows/update-holidays.yml) runs at **06:17 IST on January 1** and every Monday. The updater opens the official India Post page, selects the postal circle and year, and checks the row count, dates, weekdays, and categories. If the year is unavailable or validation fails, the existing catalogs stay in place. The app shows the last verified year with a notice while awaiting the new list.
+The [Refresh Tamil Nadu holidays workflow](.github/workflows/update-holidays.yml) runs at **06:17 IST every day in January** and every Monday from February through December. The updater opens the official India Post page, selects the postal circle and year, and checks the row count, dates, weekdays, and categories. If the year is unavailable or validation fails, the existing catalogs stay in place. The app shows the last verified year with a notice while awaiting the new list.
 
-A changed catalog is committed to `src/data/india-holidays.json` and published through the existing GitHub Pages workflow. Previous Tamil Nadu lists stay available. Installed PWA clients get the normal **Update now** prompt.
+The workflow saves a monthly verification record in `.github/holiday-refresh-status.json` to keep the repository active. When dates change, it commits the catalog and deploys to GitHub Pages using the built-in GitHub Actions token. Previous Tamil Nadu lists stay available. Installed PWA clients get the normal **Update now** prompt.
 
 Open **Actions → Refresh Tamil Nadu holidays → Run workflow** to run it manually. Leave the year blank for the current year in India and keep **dry_run** checked to verify the source before publishing.
 
@@ -86,36 +80,25 @@ npm run preview
 
 ## Using the tracker
 
-1. In **Settings**, set the default monthly target and normal working weekdays.
-2. Set an override for a specific month when its target differs. A month’s target is saved when its first record or accepted plan is added, so later default changes do not alter that month.
-3. Select a calendar date, add optional notes, and choose WFO, WFH, leave, or holiday. Office and home dates in the future are plans.
-4. Review the **Smart WFO Planner** and accept suggestions individually or together.
-5. After an office day, open it and explicitly choose **Completed**, then **Work from office**.
-6. Export regular backups from the summary or Settings.
+- Use **Previous**, **Next**, and **Today** to move between months.
+- Select a calendar date to mark attendance. Future office and home entries are plans. Open an attended date and choose **Completed** when you want to record it as actual attendance.
+- Set a default office target or a target for a specific month in **Settings**. The summary shows completed office days and projected progress based on saved plans.
+- Manage saved journeys in **Trains**. The calendar marks both the booking opening date and the travel date. Select either marker to open the journey.
+- Export or restore a backup in **Settings**.
 
-Solid green means completed WFO. Dashed green means an accepted WFO plan. Green outlines with a suggestion marker are unaccepted recommendations. Suggestions are derived from your data, and are never attendance records until accepted.
-
-## Planning rules and calculations
-
-The scheduler enumerates eligible subsets of each Monday–Sunday week and uses dynamic programming across weeks. It first maximizes the number of days that can be scheduled, then favors preferred weekdays, spacing, and balanced weekly attendance. Identical data, preferences, and local dates produce identical suggestions.
-
-**Hard limits:** no past dates, no dates outside the selected month, configured working weekdays only, no existing attendance records, no rejected suggestions, and the weekly maximum including all saved WFO records in that week, even across month boundaries.
-
-**Flexible preferences:** preferred weekdays and avoiding consecutive office days. When the target cannot be met with those preferences, the planner can suggest other working weekdays or consecutive days and explains the flexibility. It never exceeds the weekly maximum automatically. If hard capacity is insufficient, it shows the capacity and suggests reviewing preferences or unavailable dates.
-
-WFH plans are always excluded from automatic suggestions. Turning off **Keep existing WFH plans** reveals a separate review list. Replacing WFH with WFO requires confirmation. Existing leave and holiday records are never automatically replaced.
+## Monthly calculations
 
 | Metric               | Definition                                                                                                        |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Completed WFO        | Explicitly completed WFO records on or before today                                                               |
-| Planned WFO          | Accepted WFO plans dated today or later                                                                           |
+| Planned WFO          | Saved WFO plans dated today or later                                                                           |
 | Overdue plans        | Past WFO plans still awaiting confirmation; excluded from completed and projected totals                          |
 | Still to schedule    | `max(0, target − completed WFO − planned WFO)`                                                                    |
 | Actual progress      | Completed WFO divided by target                                                                                   |
-| Projected progress   | Completed WFO plus accepted future/current WFO plans, divided by target                                           |
+| Projected progress   | Completed WFO plus saved future/current WFO plans, divided by target                                           |
 | Breakdown percentage | Each tracked status divided by all tracked days in the month, including official holidays; WFO/WFH plans excluded |
 
-Progress bars cap at 100%; numeric percentages may exceed 100% and extra office days are shown. A zero target is treated as complete. Future leave and holiday entries describe unavailable dates and appear in their monthly counts. Suggestions never contribute to projected progress. Historical months receive no recommendations. The app checks the local date every 30 seconds and when visibility changes.
+Progress bars cap at 100%; numeric percentages may exceed 100% and extra office days are shown. A zero target is treated as complete. Future leave and holiday entries describe unavailable dates and appear in their monthly counts. The app checks the local date every 30 seconds and when visibility changes.
 
 ## Storage, privacy, backup and restore
 
@@ -123,7 +106,7 @@ The versioned JSON object is stored under LocalStorage key `hybrid-office-tracke
 
 Schema version 2 contains `settings`, `monthlyTargets`, `attendance`, and `rejected`. Records have `status`, `phase`, `notes`, and `updatedAt`. Version 1 imports migrate future WFO/WFH into plans and preserve historical monthly targets. Migration never silently completes a planned record.
 
-**Backup:** choose Export JSON. The file includes all records, targets, excluded suggestions, and supported settings. Keep it somewhere safe: notes in exported JSON are readable text.
+**Backup:** choose Export JSON. The file includes all records, targets, and settings. Keep it somewhere safe: notes in exported JSON are readable text.
 
 **Restore:** choose Import data, select the backup, and review the replacement confirmation. The app validates the schema version, actual calendar dates, status and phase values, targets, weekday settings, notes, and timestamps before allowing replacement. Invalid files leave current data untouched. Files are limited to 5 MB. Restore replaces rather than merges data.
 
@@ -160,9 +143,9 @@ The PWA manifest, icons, service-worker scope, assets, and navigation fallback f
 
 ```text
 src/
-  components/     Calendar editor, planner, reusable cards and dialogs
+  components/     Calendar editor and reusable cards and dialogs
   hooks/          Persistence, cross-tab updates, local-day refresh
-  lib/            Dates, validation/storage, statistics, deterministic planner
+  lib/            Dates, validation, storage, and statistics
   pages/          Calendar, Holidays, Trains, Settings
   test/           UI interaction tests and browser mocks
   types.ts        Versioned data model
@@ -174,9 +157,9 @@ public/           App icons
 
 ## 🧪 Verification and limitations
 
-Automated tests cover leap years, real date validation, month lengths, status replacement, planned/completed separation, target overrides, weekly constraints including month boundaries, preferred weekdays, consecutive-day handling, capacity alerts, replanning, migration, storage failures, corrupt data recovery, backup validation/export, navigation, theme, and reset confirmation.
+Automated tests cover leap years, real date validation, month lengths, status replacement, planned/completed separation, target overrides, holiday rollover, calendar train dates, migration, storage failures, corrupt data recovery, backup validation/export, navigation, theme, and reset confirmation.
 
-The planner is a personal aid; it cannot infer employer policies or verify real attendance. Built-in holiday catalogs cover verified India Post Tamil Nadu lists starting with 2026. Enter personal leave and other custom holidays yourself. Notes are limited to 2,000 characters. Browser support requires a modern browser with LocalStorage and native HTML dialogs. Weekly limits apply Monday–Sunday regardless of the visual calendar week start.
+Built-in holiday catalogs cover verified India Post Tamil Nadu lists starting with 2026. Enter personal leave and other custom holidays yourself. Notes are limited to 2,000 characters. Browser support requires a modern browser with LocalStorage and native HTML dialogs.
 
 <a id="optional-accounts-and-sqlite-backend"></a>
 

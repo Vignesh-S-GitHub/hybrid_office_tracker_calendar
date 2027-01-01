@@ -81,8 +81,7 @@ export function HolidaysPage({
           holidays may depend on your employer’s leave policy.
         </p>
         <p className="holiday-scope">
-          These dates appear automatically in your calendar and are excluded from
-          Smart WFO suggestions.
+          These dates appear automatically in your calendar.
         </p>
         <p className="holiday-verified muted small-text">Updated {format(localDate(verifiedOn), "d MMM yyyy")}</p>
       </details>

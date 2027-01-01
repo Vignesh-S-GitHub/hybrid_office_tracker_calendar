@@ -8,6 +8,7 @@ import {
   buildCatalog,
   holidayHeading,
   holidayTable,
+  indiaDate,
   indiaPost,
   mergeCatalog,
 } from "./holiday-sources.mjs";
@@ -19,7 +20,7 @@ const { values } = parseArgs({
     "dry-run": { type: "boolean", default: false },
   },
 });
-const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+const today = indiaDate(new Date());
 const year = Number(values.year || today.slice(0, 4));
 if (!Number.isInteger(year) || year < 2026 || year > 9998)
   throw new Error("Year must be an integer from 2026 to 9998.");

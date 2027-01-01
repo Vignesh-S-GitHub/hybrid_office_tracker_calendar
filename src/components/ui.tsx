@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 import { addMonths, format } from "date-fns";
 import { statuses, statusInfo } from "../lib/status";
-import { localDate, monthKey } from "../lib/dates";
+import { localDate, monthKey, validMonth } from "../lib/dates";
 import type { statistics } from "../lib/statistics";
 
 export type Stats = ReturnType<typeof statistics>;
@@ -16,31 +16,30 @@ export function MonthControls({
   onChange: (month: string) => void;
   today: string;
 }) {
-  const shift = (offset: number) =>
-    onChange(monthKey(addMonths(localDate(month), offset)));
+  const previous = monthKey(addMonths(localDate(month), -1));
+  const next = monthKey(addMonths(localDate(month), 1));
   return (
     <div className="month-controls">
-      <h2>{format(localDate(month), "MMMM yyyy")}</h2>
+      <h2 aria-live="polite" aria-atomic="true">{format(localDate(month), "MMMM yyyy")}</h2>
+      <button className="button today-button" onClick={() => onChange(today.slice(0, 7))}>
+        Today
+      </button>
       <div className="month-actions">
         <button
-          className="button small today-button"
-          onClick={() => onChange(today.slice(0, 7))}
-        >
-          Today
-        </button>
-        <button
-          className="icon-button"
+          className="button month-step"
           aria-label="Previous month"
-          onClick={() => shift(-1)}
+          disabled={!validMonth(previous)}
+          onClick={() => onChange(previous)}
         >
-          <ChevronLeft size={19} />
+          <ChevronLeft size={17} aria-hidden="true" /> Previous
         </button>
         <button
-          className="icon-button"
+          className="button month-step"
           aria-label="Next month"
-          onClick={() => shift(1)}
+          disabled={!validMonth(next)}
+          onClick={() => onChange(next)}
         >
-          <ChevronRight size={19} />
+          Next <ChevronRight size={17} aria-hidden="true" />
         </button>
       </div>
     </div>

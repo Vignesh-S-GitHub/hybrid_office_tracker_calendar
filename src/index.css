@@ -602,9 +602,6 @@ strong {
   font-size: 11px;
   font-weight: 550;
 }
-.weekend-label {
-  color: var(--muted);
-}
 .calendar-cell {
   position: relative;
   min-height: 81px;
@@ -647,13 +644,6 @@ strong {
   font-weight: 600;
   line-height: 1.1;
 }
-.day-dot {
-  display: block;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
 .cell-caption {
   font-size: 8px;
   font-weight: 550;
@@ -687,20 +677,6 @@ strong {
   background: var(--home-plan);
   border-color: var(--home);
 }
-.calendar-cell.planned .day-dot {
-  background: transparent;
-  border: 2px solid var(--office);
-}
-.calendar-cell.home.planned .day-dot {
-  border-color: var(--home);
-}
-.calendar-cell.suggested {
-  border: 1px solid color-mix(in srgb, var(--office) 34%, transparent);
-  background: color-mix(in srgb, var(--office-soft) 45%, var(--surface));
-}
-.calendar-cell.suggested .cell-caption {
-  color: var(--office);
-}
 .dot {
   width: 9px;
   height: 9px;
@@ -725,28 +701,20 @@ strong {
   --status: var(--holiday);
   --status-soft: var(--holiday-soft);
 }
-.dot.office,
-.day-dot.office {
+.dot.office {
   background: var(--office);
 }
-.dot.home,
-.day-dot.home {
+.dot.home {
   background: var(--home);
 }
-.dot.leave,
-.day-dot.leave {
+.dot.leave {
   background: var(--leave);
 }
-.dot.holiday,
-.day-dot.holiday {
+.dot.holiday {
   background: var(--holiday);
 }
 .unmarked {
   background: #cbd5e1;
-}
-.suggestion-dot {
-  border: 1.5px solid var(--office);
-  background: transparent;
 }
 .legend {
   display: flex;
@@ -760,22 +728,6 @@ strong {
   gap: 6px;
   font-size: 10px;
   color: var(--muted);
-}
-.calendar-tip {
-  background: var(--soft);
-  border-top: 1px solid var(--border);
-  margin: 0 -22px;
-  padding: 13px 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 10px;
-  color: var(--muted);
-}
-.calendar-tip svg {
-  color: var(--primary);
-  flex-shrink: 0;
 }
 .summary-card {
   padding: 22px 19px;
@@ -883,110 +835,6 @@ strong {
   min-height: 44px;
   font-size: 13px;
 }
-.quick-actions {
-  margin-top: auto;
-  padding-top: 22px;
-}
-.quick-actions h3 {
-  margin-bottom: 11px;
-  font-size: 12px;
-}
-.quick-actions > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-.quick-actions button {
-  padding: 13px 1px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  display: flex;
-  justify-content: center;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-}
-.quick-actions button span {
-  font-size: 11px;
-}
-.quick-actions button:hover {
-  background: var(--primary-soft);
-  color: var(--primary);
-}
-.planner-card {
-  padding: 23px 25px;
-  margin-top: 22px;
-}
-.planner-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 21px;
-}
-.planner-heading h2 {
-  font-size: 17px;
-}
-.planner-icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  color: var(--primary);
-  background: var(--primary-soft);
-  border-radius: 12px;
-}
-.planner-heading p {
-  margin-top: 3px;
-  font-size: 11px;
-}
-.planner-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--soft);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  padding: 16px 0;
-  margin-bottom: 20px;
-}
-.planner-metrics > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border-right: 1px solid var(--border);
-}
-.planner-metrics > div:last-child {
-  border: 0;
-}
-.planner-metrics strong {
-  font-size: 24px;
-  letter-spacing: -0.7px;
-}
-.planner-metrics span {
-  font-size: 11px;
-  color: var(--muted);
-}
-.planner-meta {
-  font-size: 11px;
-  color: var(--muted);
-  margin: 16px 0;
-}
-.recommendations {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-}
-.recommendation {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-}
 .date-tile {
   width: 42px;
   height: 49px;
@@ -1007,63 +855,6 @@ strong {
 .date-tile strong {
   font-size: 21px;
   line-height: 1.2;
-}
-.recommendation-copy {
-  flex: 1;
-  min-width: 0;
-}
-.recommendation-copy > strong {
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.recommendation-copy p {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.6;
-  margin-top: 4px;
-}
-.suggested-tag {
-  font-size: 8px;
-  font-weight: 500;
-  color: var(--office);
-  padding: 2px 6px;
-  background: var(--office-soft);
-  border-radius: 4px;
-}
-.recommendation .icon-button {
-  width: 29px;
-  height: 31px;
-  border-color: transparent;
-  background: var(--soft);
-}
-.recommendation .accept {
-  color: var(--office);
-  background: var(--office-soft);
-  margin-left: auto;
-}
-.recommendation .icon-button:last-child {
-  margin-left: -6px;
-  color: var(--muted);
-}
-.planner-actions {
-  display: flex;
-  gap: 9px;
-  margin-top: 18px;
-}
-.planner-footnote {
-  font-size: 10px;
-  color: var(--muted);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 18px;
-}
-.planner-footnote .dot {
-  width: 6px;
-  height: 6px;
 }
 .alert,
 .notice,
@@ -1106,14 +897,6 @@ strong {
   font-size: 11px;
   margin-top: 3px;
   color: var(--muted);
-}
-.reschedule {
-  border-top: 1px solid var(--border);
-  padding-top: 17px;
-  margin-top: 18px;
-}
-.reschedule p {
-  margin: 7px 0 12px;
 }
 .chip-row {
   display: flex;
@@ -1349,26 +1132,6 @@ td .text-button {
 .setting-stacked {
   padding: 18px 0;
   border-bottom: 1px solid var(--border);
-}
-.weekday-picker {
-  display: flex;
-  gap: 8px;
-  margin-top: 13px;
-}
-.weekday-picker button {
-  width: 35px;
-  height: 35px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-}
-.weekday-picker button.active {
-  color: var(--primary);
-  background: var(--primary-soft);
-  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
-  font-weight: 650;
 }
 .setting-row input[type="checkbox"] {
   appearance: none;
@@ -1751,10 +1514,6 @@ dialog::backdrop {
     font-size: 21px;
     margin: 0;
   }
-  .calendar-tip {
-    margin: 0 -15px;
-    padding: 13px 15px;
-  }
   .summary-card {
     padding: 20px 15px;
   }
@@ -1774,17 +1533,6 @@ dialog::backdrop {
   }
   .privacy-note {
     display: none;
-  }
-  .recommendations {
-    gap: 8px;
-  }
-  .recommendation {
-    gap: 8px;
-    padding: 10px 8px;
-  }
-
-  .planner-metrics > div {
-    gap: 8px;
   }
 }
 @media (max-width: 850px) {
@@ -1832,33 +1580,6 @@ dialog::backdrop {
   .summary-card .target-block {
     margin-top: 18px;
   }
-  .summary-card .quick-actions {
-    padding-top: 20px;
-  }
-  .quick-actions button {
-    flex-direction: row;
-    justify-content: center;
-    padding: 12px;
-  }
-  .quick-actions button span {
-    font-size: 11px;
-  }
-  .planner-metrics > div {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .recommendations {
-    grid-template-columns: 1fr 1fr;
-  }
-  .recommendation-copy > strong {
-    font-size: 11px;
-  }
-  .suggested-tag {
-    font-size: 7px;
-  }
-  .recommendation .icon-button {
-    width: 27px;
-  }
   .settings-layout {
     grid-template-columns: 1.1fr 1fr;
     gap: 15px;
@@ -1876,13 +1597,6 @@ dialog::backdrop {
   }
   .setting-row .stepper {
     min-width: 90px;
-  }
-  .weekday-picker {
-    gap: 5px;
-  }
-  .weekday-picker button {
-    width: 30px;
-    height: 33px;
   }
 
 
@@ -1978,21 +1692,8 @@ dialog::backdrop {
   .day-number {
     font-size: 12px;
   }
-  .day-dot {
-    width: 7px;
-    height: 7px;
-  }
   .cell-caption {
     display: none;
-  }
-  .calendar-cell.suggested:before {
-    content: "+";
-    position: absolute;
-    top: 3px;
-    right: 5px;
-    color: var(--office);
-    font-size: 9px;
-    font-weight: 600;
   }
   .calendar-cell.today {
     box-shadow: inset 0 0 0 2px var(--surface);
@@ -2008,17 +1709,6 @@ dialog::backdrop {
   .legend .dot {
     width: 7px;
     height: 7px;
-  }
-  .calendar-tip {
-    margin: 0 -12px;
-    padding: 11px 12px;
-    font-size: 9px;
-    gap: 6px;
-    text-align: center;
-    line-height: 1.6;
-  }
-  .calendar-tip svg {
-    width: 14px;
   }
   .calendar-layout {
     gap: 15px;
@@ -2065,20 +1755,6 @@ dialog::backdrop {
     margin-top: 17px;
     min-height: 43px;
   }
-  .quick-actions {
-    padding-top: 18px;
-  }
-  .quick-actions button {
-    flex-direction: column;
-    gap: 7px;
-    padding: 12px 1px;
-  }
-  .quick-actions button span {
-    font-size: 10px;
-  }
-  .quick-actions h3 {
-    font-size: 12px;
-  }
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2114,98 +1790,12 @@ dialog::backdrop {
   .mobile-nav > button.active svg {
     filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--primary) 10%, transparent));
   }
-  .planner-card {
-    padding: 19px 15px;
-    margin-top: 15px;
-    border-radius: 13px;
-  }
-  .planner-heading {
-    gap: 7px;
-    margin-bottom: 18px;
-  }
-  .planner-heading > .pill {
-    display: none;
-  }
-  .planner-heading .flex-row {
-    gap: 10px;
-  }
-  .planner-heading h2 {
-    font-size: 15px;
-  }
-  .planner-icon {
-    width: 37px;
-    height: 39px;
-    border-radius: 10px;
-  }
-  .planner-heading p {
-    font-size: 10px;
-  }
-  .planner-metrics {
-    padding: 12px 0;
-    margin-bottom: 15px;
-    gap: 0;
-  }
-  .planner-metrics strong {
-    font-size: 23px;
-  }
-  .planner-metrics span {
-    font-size: 9px;
-  }
-  .planner-metrics > div {
-    gap: 3px;
-  }
-  .planner-meta {
-    font-size: 9px;
-    align-items: flex-start;
-    line-height: 1.7;
-    gap: 10px;
-  }
-  .planner-meta > span:last-child {
-    white-space: nowrap;
-  }
-  .recommendations {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .recommendation {
-    padding: 10px;
-    gap: 10px;
-  }
-  .recommendation-copy > strong {
-    font-size: 11px;
-  }
-  .recommendation-copy p {
-    font-size: 9px;
-    line-height: 1.7;
-  }
-  .suggested-tag {
-    font-size: 7px;
-  }
   .date-tile {
     width: 36px;
     height: 44px;
   }
   .date-tile strong {
     font-size: 20px;
-  }
-  .recommendation .icon-button {
-    width: 29px;
-    height: 33px;
-  }
-  .planner-actions {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-    margin-top: 15px;
-  }
-  .planner-actions .button {
-    font-size: 11px;
-    min-height: 40px;
-  }
-  .planner-footnote {
-    font-size: 9px;
-    margin-top: 15px;
-    line-height: 1.7;
   }
   .alert,
   .notice {
@@ -2310,13 +1900,6 @@ dialog::backdrop {
   }
   .setting-row .stepper {
     min-width: 103px;
-  }
-  .weekday-picker {
-    gap: 8px;
-  }
-  .weekday-picker button {
-    width: 34px;
-    height: 35px;
   }
   .setting-row select {
     max-width: 130px;
@@ -2431,18 +2014,6 @@ dialog::backdrop {
   }
   .legend > span {
     font-size: 7px;
-  }
-  .planner-metrics span {
-    font-size: 8px;
-  }
-  .planner-metrics strong {
-    font-size: 21px;
-  }
-  .weekday-picker {
-    gap: 6px;
-  }
-  .weekday-picker button {
-    width: 31px;
   }
 
   .settings-card {
@@ -2572,8 +2143,8 @@ dialog::backdrop {
 }
 .trains-layout {
   display: grid;
-  grid-template-columns: minmax(290px, 0.8fr) minmax(0, 1.2fr);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(290px, 0.8fr);
+  gap: 16px;
   align-items: start;
 }
 .telegram-card,
@@ -2605,6 +2176,13 @@ dialog::backdrop {
 }
 .train-list > .split {
   padding: 0 2px;
+}
+.train-list > .split .button {
+  min-height: 44px;
+}
+.train-form-card,
+.train-journey {
+  scroll-margin-top: 80px;
 }
 .train-journey {
   min-width: 0;
@@ -2732,18 +2310,6 @@ dialog::backdrop {
     padding-inline: 9px;
   }
 }
-
-.calendar-train-panel {
-  border-top: 1px solid var(--border);
-  padding-top: 18px;
-  margin-top: 20px;
-}
-.calendar-train-panel h3 {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 14px;
-}
 .calendar-booking-rows {
   display: grid;
   gap: 12px;
@@ -2769,20 +2335,7 @@ dialog::backdrop {
   margin-top: 10px;
   min-height: 36px;
 }
-.calendar-booking-date {
-  display: block;
-  border: 0;
-  background: none;
-  color: var(--primary);
-  font-size: 11px;
-  padding: 10px 0 0;
-  text-align: left;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  min-height: 36px;
-}
-.calendar-booking-time,
-.calendar-booking-route {
+.calendar-booking-time {
   font-size: 12px;
   margin-top: 9px;
 }
@@ -2798,29 +2351,6 @@ dialog::backdrop {
   justify-content: center;
   gap: 3px;
 }
-.calendar-date-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-.calendar-plan-icon,
-.calendar-booking-icon {
-  width: 12px;
-  height: 12px;
-  flex-shrink: 0;
-}
-.calendar-plan-icon {
-  color: var(--text);
-}
-.calendar-booking-icon {
-  color: var(--primary);
-}
-.booking-estimate .calendar-booking-icon {
-  color: var(--muted);
-}
-.booking-booked .calendar-booking-icon {
-  color: var(--office);
-}
 .calendar-card .attendance-key {
   width: 18px;
   height: 18px;
@@ -2829,19 +2359,6 @@ dialog::backdrop {
   border-radius: 5px;
   color: var(--text);
   background: var(--status-soft);
-}
-.calendar-card .attendance-key.office.plan-key {
-  background: var(--office-plan);
-}
-.calendar-card .attendance-key.home.plan-key {
-  background: var(--home-plan);
-}
-.calendar-train-legend {
-  color: var(--primary);
-}
-.calendar-train-legend svg {
-  width: 12px;
-  height: 12px;
 }
 .train-journey.is-focused {
   outline: 2px solid var(--primary);
@@ -2853,16 +2370,11 @@ dialog::backdrop {
 }
 
 /* Shared controls and surfaces for the four-screen mobile layout. */
-.mobile-page-title,
-.mobile-progress,
-.mobile-planner-link.button {
+.mobile-page-title {
   display: none;
 }
 .account-loading {
   padding: 20px;
-}
-#smart-wfo-planner {
-  scroll-margin-top: 96px;
 }
 .holiday-year {
   border: 1px solid var(--border);
@@ -2879,16 +2391,14 @@ dialog::backdrop {
 .holiday-sources-footer a:hover {
   text-decoration: underline;
 }
-.holiday-details,
-.settings-more {
+.holiday-details {
   border-top: 1px solid var(--border);
   margin-top: 12px;
   padding-top: 10px;
   color: var(--muted);
   font-size: 12px;
 }
-.holiday-details summary,
-.settings-more summary {
+.holiday-details summary {
   cursor: pointer;
 }
 .holiday-verified {
@@ -3056,38 +2566,6 @@ dialog::backdrop {
     /* Reserve room for the planner button and bottom tabs in six-week months. */
     --calendar-row-height: clamp(36px, calc((100svh - 466px) / 6), 55px);
   }
-  .mobile-progress {
-    display: block;
-    margin: 0 0 12px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: var(--soft);
-  }
-  .mobile-progress > div:first-of-type {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
-  }
-  .mobile-progress strong {
-    font-size: 14px;
-    font-weight: 720;
-    font-variant-numeric: tabular-nums;
-  }
-  .mobile-progress span {
-    color: var(--muted);
-    font-size: 12px;
-  }
-  .mobile-progress span:last-child {
-    margin-left: auto;
-  }
-  .mobile-progress .progress-track {
-    height: 4px;
-    background: var(--border);
-  }
-  .mobile-progress .progress-track > div {
-    background: var(--primary);
-  }
   .calendar-layout > .calendar-card {
     padding: 8px 10px 0;
   }
@@ -3160,34 +2638,8 @@ dialog::backdrop {
     outline: 2px dashed var(--text);
     outline-offset: -2px;
   }
-  .calendar-grid .calendar-date-icons {
-    position: absolute;
-    inset: auto 0 2px;
-    justify-content: center;
-    pointer-events: none;
-  }
-  .calendar-grid .day-number:has(.calendar-date-icons) {
-    padding-bottom: 9px;
-  }
-  .calendar-grid .calendar-plan-icon,
-  .calendar-grid .calendar-booking-icon {
-    width: 11px;
-    height: 11px;
-  }
-  .calendar-grid .calendar-cell .day-dot,
-  .calendar-grid .calendar-cell .cell-caption,
-  .calendar-card .calendar-tip {
+  .calendar-grid .calendar-cell .cell-caption {
     display: none;
-  }
-  .calendar-grid .calendar-cell.suggested::before {
-    content: "+";
-    position: absolute;
-    z-index: 1;
-    top: 2px;
-    right: 4px;
-    color: var(--office);
-    font-size: 9px;
-    font-weight: 700;
   }
   .calendar-grid .calendar-cell.today::after {
     width: 4px;
@@ -3208,19 +2660,6 @@ dialog::backdrop {
     font-size: clamp(10px, 2.8vw, 12px);
     gap: 4px;
     white-space: nowrap;
-  }
-  .calendar-card .legend .calendar-extra-legend {
-    display: none;
-  }
-  .calendar-card .legend .calendar-train-legend {
-    grid-column: span 2;
-  }
-  .mobile-planner-link.button {
-    display: flex;
-    min-height: 48px;
-    border-radius: 10px;
-    font-size: 15px;
-    color: var(--primary);
   }
   .calendar-layout > .summary-card {
     margin-top: 4px;
@@ -3384,18 +2823,6 @@ dialog::backdrop {
   .settings-layout .setting-stacked {
     padding: 5px 0 8px;
   }
-  .settings-layout .weekday-picker {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 5px;
-  }
-  .settings-layout .weekday-picker button {
-    width: auto;
-    min-width: 0;
-    height: 35px;
-    border-radius: 7px;
-  }
   .settings-layout .stepper {
     min-width: 0;
     max-width: 42%;
@@ -3405,10 +2832,6 @@ dialog::backdrop {
   }
   .settings-layout .setting-row input[type="checkbox"] {
     flex-shrink: 0;
-  }
-  .settings-layout .settings-more {
-    margin-top: 5px;
-    padding-top: 6px;
   }
 }
 
@@ -3422,5 +2845,143 @@ dialog::backdrop {
   }
   .calendar-layout {
     gap: 8px;
+  }
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  transform: translateY(-150%);
+  padding: 10px 14px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+.calendar-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(272px, 315px);
+  gap: 16px;
+}
+.calendar-layout > .calendar-card {
+  padding: clamp(12px, 2vw, 24px);
+}
+.month-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.month-controls h2 {
+  white-space: normal;
+  line-height: 1.2;
+}
+.month-controls .today-button,
+.month-controls .month-step {
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.month-controls .today-button {
+  background: var(--soft);
+  color: var(--text);
+}
+.month-controls .month-step {
+  gap: 4px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.month-controls .month-step:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--primary);
+}
+.calendar-grid {
+  gap: 4px;
+}
+.calendar-grid .calendar-cell {
+  min-height: clamp(56px, 5.8vw, 78px);
+  padding: 5px 2px;
+  justify-content: center;
+}
+.calendar-grid .calendar-cell .day-number {
+  flex: none;
+  min-height: auto;
+}
+.calendar-grid .calendar-cell:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.calendar-grid .calendar-cell .date-indicators {
+  min-height: 15px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.calendar-card .date-indicators svg,
+.calendar-card .legend svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.calendar-card .date-indicators > svg:not(.attendance-key) {
+  color: var(--text);
+}
+.calendar-card .legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--border);
+}
+.calendar-card .legend > span {
+  gap: 5px;
+  font-size: 12px;
+}
+.calendar-grid {
+  animation: calendar-enter 140ms ease-out;
+}
+@keyframes calendar-enter {
+  from { opacity: 0.78; }
+  to { opacity: 1; }
+}
+.calendar-layout > .summary-card {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .month-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .month-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .calendar-grid .calendar-cell {
+    min-height: 49px;
+    border-radius: 6px;
+  }
+  .calendar-grid .calendar-cell .date-indicators {
+    min-height: 12px;
+    gap: 1px;
+  }
+  .calendar-card .date-indicators svg {
+    width: 10px;
+    height: 10px;
+  }
+  .calendar-card .legend {
+    gap: 8px 11px;
   }
 }

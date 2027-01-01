@@ -36,25 +36,9 @@ const reminder: TrainReminder = {
   deliveryError: null,
 };
 describe("Calendar train booking dates", () => {
-  it("estimates separate 60-day outward and return booking dates without modifying attendance", () => {
-    const data = planned(),
-      before = JSON.stringify(data);
-    expect(
-      calendarTrainBookings(data, [], "2026-10-19").map((item) => [
-        item.leg,
-        item.journeyDate,
-        item.date,
-        item.status,
-      ]),
-    ).toEqual([
-      ["outward", "2026-12-09", "2026-10-10", "estimate"],
-      ["return", "2026-12-11", "2026-10-12", "estimate"],
-    ]);
-    expect(JSON.stringify(data)).toBe(before);
-  });
   it("uses saved custom booking windows, origin offsets and time instead of an estimate", () => {
-    const result = calendarTrainBookings(planned(), [reminder], "2026-10-19");
-    expect(result).toHaveLength(2);
+    const result = calendarTrainBookings(planned(), [reminder]);
+    expect(result).toHaveLength(1);
     expect(result.find((item) => item.leg === "outward")).toMatchObject({
       date: "2026-10-24",
       at: Date.parse("2026-10-24T03:30:00Z"),
@@ -67,32 +51,24 @@ describe("Calendar train booking dates", () => {
       calendarTrainBookings(
         planned(),
         [{ ...reminder, status: "booked" }],
-        "2026-10-19",
       ).find((item) => item.leg === "outward")?.status,
     ).toBe("booked");
     expect(
       calendarTrainBookings(
         planned(),
         [{ ...reminder, status: "cancelled" }],
-        "2026-10-19",
-      ).every((item) => item.status === "estimate"),
-    ).toBe(true);
+      ),
+    ).toHaveLength(0);
   });
   it("flags changed WFO plans for review without changing the server record", () => {
     const data = planned();
     delete data.attendance["2026-12-10"];
     expect(
-      calendarTrainBookings(data, [reminder], "2026-10-19").find(
+      calendarTrainBookings(data, [reminder]).find(
         (item) => item.journeyId === "saved",
       )?.status,
     ).toBe("needs_review");
     expect(reminder.status).toBe("pending");
-  });
-  it("does not derive train plans from completed WFO or rejected suggestions", () => {
-    const data = planned();
-    for (const record of Object.values(data.attendance))
-      record.phase = "completed";
-    expect(calendarTrainBookings(data, [], "2026-10-19")).toEqual([]);
   });
   it("clamps same-day office visits to today and handles leap-day travel", () => {
     expect(visitTravelDates(["2026-10-19"], "2026-10-19")).toEqual({

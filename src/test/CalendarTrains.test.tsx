@@ -72,55 +72,35 @@ function CalendarFixture({
       openTrains={openTrains}
       setMonth={setMonth}
       edit={edit}
-      exportData={vi.fn()}
-      importData={vi.fn()}
     />
   );
 }
 describe("Calendar to train reminders", () => {
-  it("marks estimated booking dates and opens the linked office visit without an API write", async () => {
-    const account = new TrackerStore(),
-      request = vi.spyOn(account, "request"),
-      openTrains = vi.fn();
-    render(<CalendarFixture account={account} openTrains={openTrains} />);
-    const user = userEvent.setup();
-    await user.click(
-      screen.getByRole("button", {
-        name: /October 10, 2026,.*Train booking estimate/,
-      }),
-    );
-    const dialog = screen.getByRole("dialog", {
-      name: "Train bookings · 10 Oct 2026",
-    });
-    expect(within(dialog).getByText("Estimate · 60 days")).toBeVisible();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Plan train" }),
-    );
-    expect(openTrains).toHaveBeenCalledWith("2026-12-10", undefined);
-    expect(request).not.toHaveBeenCalled();
-  });
-  it("keeps attendance marking available on a booking date", async () => {
+  it("keeps unsaved travel estimates off the calendar and still lets guests mark attendance", async () => {
+    const account = new TrackerStore();
+    const request = vi.spyOn(account, "request");
     const edit = vi.fn();
-    render(<CalendarFixture account={new TrackerStore()} edit={edit} />);
-    const user = userEvent.setup();
-    await user.click(
-      screen.getByRole("button", { name: /October 10, 2026,.*Train booking/ }),
-    );
-    await user.click(screen.getByRole("button", { name: "Mark attendance" }));
+    render(<CalendarFixture account={account} edit={edit} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: /October 10, 2026,/ }));
     expect(edit).toHaveBeenCalledWith("2026-10-10");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(request).not.toHaveBeenCalled();
   });
-  it("jumps from the office month back to the 60-day booking month", async () => {
-    render(<CalendarFixture account={new TrackerStore()} month="2026-12" />);
-    await userEvent.setup().click(
-      screen.getByRole("button", {
-        name: "Show booking date 10 October 2026 in calendar",
-      }),
+  it("shows the actual journey date in its travel month and keeps attendance available", async () => {
+    const account = new TrackerStore();
+    vi.spyOn(account, "request").mockImplementation(async (path: string) =>
+      path === "/api/telegram/status"
+        ? { configured: true, connected: true, blocked: false }
+        : { reminders: [reminder] },
     );
-    expect(screen.getByRole("heading", { name: "October 2026" })).toBeVisible();
-    expect(
-      screen.getByRole("button", { name: /October 10, 2026,.*Train booking/ }),
-    ).toHaveClass("selected");
+    const edit = vi.fn();
+    render(<CalendarFixture account={account} userId="one" month="2026-12" edit={edit} />);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: /December 9, 2026,.*Train journey/ }));
+    expect(within(screen.getByRole("dialog")).getByText("Chennai → Bengaluru")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Mark attendance" }));
+    expect(edit).toHaveBeenCalledWith("2026-12-09");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
   it("shows the actual saved booking date and links to the existing reminder", async () => {
     const account = new TrackerStore(),
@@ -148,24 +128,21 @@ describe("Calendar to train reminders", () => {
     ).toBeVisible();
     await userEvent.setup().click(
       within(screen.getByRole("dialog")).getByRole("button", {
-        name: "View reminder",
+        name: "View journey",
       }),
     );
     expect(openTrains).toHaveBeenCalledWith("2026-12-10", "saved-journey");
     expect(request).toHaveBeenCalledWith("/api/train-reminders");
   });
-  it("keeps Calendar usable and labels estimates if saved reminders cannot load", async () => {
+  it("keeps attendance usable if saved journeys cannot load", async () => {
     const account = new TrackerStore();
-    vi.spyOn(account, "request").mockRejectedValue(new Error("offline"));
-    render(<CalendarFixture account={account} userId="one" />);
-    expect(
-      await screen.findByText(/Saved train reminders are unavailable/),
-    ).toBeVisible();
-    expect(
-      screen.getByRole("button", {
-        name: /October 10, 2026,.*Train booking estimate/,
-      }),
-    ).toBeVisible();
+    const failed = vi.spyOn(account, "request").mockRejectedValue(new Error("offline"));
+    const edit = vi.fn();
+    render(<CalendarFixture account={account} userId="one" edit={edit} />);
+    await waitFor(() => expect(failed).toHaveBeenCalledWith("/api/train-reminders"));
+    await userEvent.setup().click(screen.getByRole("button", { name: /October 10, 2026,/ }));
+    expect(edit).toHaveBeenCalledWith("2026-10-10");
+    expect(screen.queryByRole("button", { name: /Train booking estimate/ })).not.toBeInTheDocument();
   });
   it("offers Telegram connection instead of claiming a paused notification will arrive", async () => {
     const account = new TrackerStore(),
@@ -183,6 +160,9 @@ describe("Calendar to train reminders", () => {
         openTrains={openTrains}
       />,
     );
+    await userEvent.setup().click(await screen.findByRole("button", {
+      name: /October 24, 2026,.*Train booking/,
+    }));
     await userEvent
       .setup()
       .click(
@@ -202,11 +182,7 @@ describe("Calendar to train reminders", () => {
     );
     vi.spyOn(account, "request").mockImplementation(request);
     render(<CalendarFixture account={account} userId="one" />);
-    expect(
-      await screen.findByRole("button", {
-        name: /October 24, 2026,.*Train booking/,
-      }),
-    ).toBeVisible();
+    await userEvent.setup().click(await screen.findByRole("button", { name: /October 24, 2026,.*Train booking/ }));
     expect(
       screen.queryByText(/Saved train reminders are unavailable/),
     ).not.toBeInTheDocument();

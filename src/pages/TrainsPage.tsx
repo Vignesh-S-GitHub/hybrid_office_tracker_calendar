@@ -67,14 +67,15 @@ function AccountTrains({
   journeyId?: string;
 }) {
   const focusedJourney = useRef<HTMLElement>(null);
+  const journeyForm = useRef<HTMLElement>(null);
   const { reminders, telegram, loading, checkedAt: now, refresh } = saved;
   useEffect(() => {
-    if (!loading && journeyId)
-      focusedJourney.current?.scrollIntoView?.({
-        behavior: "smooth",
-        block: "center",
-      });
-  }, [loading, journeyId]);
+    const target = journeyId ? focusedJourney.current : officeDate ? journeyForm.current : null;
+    if (!loading && target) {
+      target.focus({ preventScroll: true });
+      target.scrollIntoView?.({ block: "start" });
+    }
+  }, [loading, journeyId, officeDate]);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -218,24 +219,15 @@ function AccountTrains({
         </p>
       )}
       <div className="trains-layout">
-        <section className="card train-form-card">
-          <h2>Add a journey</h2>
-          <JourneyForm
-            officeDate={journeyId ? undefined : officeDate}
-            data={data}
-            busy={busy}
-            save={async (journeys) => {
-              return run(
-                () => account.request("/api/train-reminders", { journeys }),
-                "Journey saved.",
-              );
-            }}
-          />
-        </section>
         <section className="card train-list" aria-labelledby="journeys-title">
           <div className="split">
             <h2 id="journeys-title">Your journeys</h2>
-            <span className="muted">{reminders.length}</span>
+            <button className="button small" onClick={() => {
+              journeyForm.current?.focus({ preventScroll: true });
+              journeyForm.current?.scrollIntoView?.({ block: "start" });
+            }}>
+              Add journey
+            </button>
           </div>
           {loading && <p role="status">Loading journeys…</p>}
           {!loading && !saved.error && reminders.length === 0 && (
@@ -249,6 +241,7 @@ function AccountTrains({
               className={`card train-journey ${item.id === journeyId ? "is-focused" : ""}`}
               key={item.id}
               ref={item.id === journeyId ? focusedJourney : undefined}
+              tabIndex={item.id === journeyId ? -1 : undefined}
             >
               <div className="split">
                 <time className="train-journey-date" dateTime={item.journeyDate}>
@@ -308,7 +301,7 @@ function AccountTrains({
                       disabled={busy}
                       onClick={() => void action(item, "snooze")}
                     >
-                      Remind in 1h
+                      Remind in 1 hour
                     </button>
                     <a
                       className="button small"
@@ -373,6 +366,20 @@ function AccountTrains({
               </div>
             </article>
           ))}
+        </section>
+        <section className="card train-form-card" ref={journeyForm} tabIndex={-1} aria-labelledby="new-journey-title">
+          <h2 id="new-journey-title">Add a journey</h2>
+          <JourneyForm
+            officeDate={journeyId ? undefined : officeDate}
+            data={data}
+            busy={busy}
+            save={async (journeys) => {
+              return run(
+                () => account.request("/api/train-reminders", { journeys }),
+                "Journey saved.",
+              );
+            }}
+          />
         </section>
       </div>
       <p className="train-footnote">

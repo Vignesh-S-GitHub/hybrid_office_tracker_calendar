@@ -49,21 +49,22 @@ describe("complete attendance flow", () => {
       JSON.parse(localStorage.getItem(STORAGE_KEY)!).attendance["2026-10-15"],
     ).toBeUndefined();
   });
-  it("applies suggestions as planned attendance and requires explicit completion", async () => {
+  it("shows the calendar and summary with labelled month navigation", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(
-      screen.getByRole("button", { name: "Apply recommended plan" }),
-    );
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(
-      Object.values(saved.attendance).every(
-        (row) => (row as { phase: string }).phase === "planned",
-      ),
-    ).toBe(true);
-    expect(
-      screen.getByText(/Confirm completion after attending/),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Attendance calendar" })).toBeVisible();
+    expect(screen.getByRole("complementary", { name: "October 2026 summary" })).toBeVisible();
+    expect(screen.queryByText(/smart wfo planner|quick actions|train booking/i)).not.toBeInTheDocument();
+
+    const next = screen.getByRole("button", { name: "Next month" });
+    expect(next).toHaveTextContent("Next");
+    next.focus();
+    await user.keyboard("{Enter}");
+    expect(next).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "November 2026" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Previous month" })).toHaveTextContent("Previous");
+    await user.click(screen.getByRole("button", { name: "Today" }));
+    expect(screen.getByRole("heading", { name: "October 2026" })).toBeVisible();
   });
   it("changes month targets and keeps old attendance when navigating months", async () => {
     const data = emptyData();

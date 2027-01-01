@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCatalog, indiaPost, mergeCatalog } from "./holiday-sources.mjs";
+import { buildCatalog, indiaDate, indiaPost, mergeCatalog } from "./holiday-sources.mjs";
 
 const officialTable = {
   heading: "Tamilnadu Circle Holidays - 2027",
@@ -16,6 +16,25 @@ const catalog = () => buildCatalog(2027, officialTable, "2027-01-01");
 const document = (catalogs = []) => ({ schemaVersion: 2, source: indiaPost, catalogs });
 
 describe("India Post Tamilnadu Circle holiday refresh", () => {
+  it("rolls over at midnight in India and adds a verified new year alongside the previous one", () => {
+    expect(indiaDate(new Date("2027-12-31T18:29:59Z"))).toBe("2027-12-31");
+    const today = indiaDate(new Date("2027-12-31T18:30:00Z"));
+    const year = Number(today.slice(0, 4));
+    const next = buildCatalog(year, {
+      ...officialTable,
+      heading: "Tamilnadu Circle Holidays - 2028",
+      label: "Tamilnadu Circle holidays 2028",
+      count: 1,
+      rows: [["Example holiday", "29-February-2028", "Tuesday", "CH", "Admin"]],
+    }, today);
+    expect(mergeCatalog(document([catalog()]), next).catalogs).toEqual([
+      catalog(), {
+        year: 2028,
+        verifiedOn: "2028-01-01",
+        holidays: [{ date: "2028-02-29", name: "Example holiday", type: "CH" }],
+      },
+    ]);
+  });
   it("retains official dates, names, and category", () => {
     expect(catalog().holidays).toEqual([
       { date: "2027-01-01", name: "New year's Day", type: "RH" },
