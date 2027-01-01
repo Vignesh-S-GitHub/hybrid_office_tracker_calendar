@@ -3,6 +3,7 @@ import { readFile, writeFile, rename, rm, appendFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 import { chromium } from "playwright";
 import {
   buildCatalog,
@@ -25,12 +26,18 @@ const year = Number(values.year || today.slice(0, 4));
 if (!Number.isInteger(year) || year < 2026 || year > 9998)
   throw new Error("Year must be an integer from 2026 to 9998.");
 
-async function readOfficialTable() {
+async function browseOfficialTable() {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ locale: "en-IN", timezoneId: "Asia/Kolkata" });
     page.setDefaultTimeout(30_000);
-    const response = await page.goto(indiaPost.url, { waitUntil: "load" });
+    // The holiday table needs the site's scripts, not its images or fonts.
+    await page.route("**/*", (route) =>
+      ["image", "font", "media"].includes(route.request().resourceType())
+        ? route.abort()
+        : route.continue(),
+    );
+    const response = await page.goto(indiaPost.url, { waitUntil: "domcontentloaded" });
     if (!response?.ok() || new URL(page.url()).origin !== new URL(indiaPost.url).origin)
       throw new Error(`India Post holiday page returned HTTP ${response?.status() ?? "unknown"} or redirected away.`);
 
@@ -71,6 +78,18 @@ async function readOfficialTable() {
     };
   } finally {
     await browser.close();
+  }
+}
+
+async function readOfficialTable() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await browseOfficialTable();
+    } catch (error) {
+      if (attempt === 3) throw error;
+      console.warn(`India Post browser attempt ${attempt} failed. Retrying: ${error.message}`);
+      await setTimeout(attempt * 5000);
+    }
   }
 }
 

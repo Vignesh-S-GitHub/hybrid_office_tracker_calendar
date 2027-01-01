@@ -64,9 +64,14 @@ jobs:
           if [[ "$DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
           npm run holidays:update -- "${args[@]}"
       - run: npm test
+        id: tests
       - name: Save the monthly verification record and any new dates
         id: commit
-        if: ${{ !inputs.dry_run && (steps.update.outputs.status == 'verified' || steps.update.outputs.status == 'not-published') }}
+        if: >-
+          ${{ !cancelled() && !inputs.dry_run &&
+              ((steps.tests.outcome == 'success' &&
+                (steps.update.outputs.status == 'verified' || steps.update.outputs.status == 'not-published')) ||
+               (github.event_name == 'schedule' && steps.update.outputs.status == 'failed')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           HOLIDAY_YEAR: ${{ steps.update.outputs.year }}
